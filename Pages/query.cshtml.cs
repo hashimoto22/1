@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using Interop.QBXMLRP2;
@@ -11,6 +13,7 @@ using System.Web;
 using Microsoft.AspNetCore.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using MyWebApp.Utils;
 
 namespace MyWebApp.Pages
 {
@@ -86,7 +89,15 @@ namespace MyWebApp.Pages
 			{
 				rp.CloseConnection();
 			}
-			ViewData["output"] = response;
+			
+			// Convert XML to JSON
+			var doc = XDocument.Parse(response);
+			var jsonString = XmlJsonConverter.ConvertXmlToJsonString(doc);
+			
+			Response.Clear();
+			Response.ContentType = "application/json";
+			
+			ViewData["output"] = jsonString;
 		}
 
 		public string getIterator(string response , string Table )
@@ -205,5 +216,7 @@ namespace MyWebApp.Pages
 			return response;
 			
 		}
+
+
     }
 }
