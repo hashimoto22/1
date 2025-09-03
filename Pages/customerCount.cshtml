@@ -1,0 +1,11 @@
+﻿@page
+@model MyWebApp.Pages.customerCountModel
+@{
+	var foo = ViewData["output"];
+	Layout = null;
+	Response.Clear();
+	Response.ContentType = "text/xml";
+
+}
+@Html.Raw(foo)
+

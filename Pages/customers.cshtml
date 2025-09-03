@@ -1,0 +1,10 @@
+﻿@page
+@model MyWebApp.Pages.customersModel
+@{
+	var foo = ViewData["output"];
+	Layout = null;
+	Response.Clear();
+	Response.ContentType = "text/xml";
+
+}
+@Html.Raw(foo)

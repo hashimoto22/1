@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121.
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>C:\Users\Jeremy Ball\Desktop\test</_PublishTargetUrl>
+    <History>True|2023-08-02T17:10:12.6005187Z;True|2023-07-31T09:04:00.5129771-05:00;True|2023-07-29T05:36:03.0652764-05:00;False|2023-07-29T05:34:19.7111291-05:00;False|2023-07-29T05:32:24.8517866-05:00;True|2023-07-29T04:34:10.6093254-05:00;True|2023-07-28T07:59:28.2482070-05:00;True|2023-07-28T07:55:39.8992436-05:00;True|2023-07-26T22:34:36.8807447-05:00;False|2023-07-19T13:58:22.0517059-05:00;False|2023-07-19T13:56:05.5651109-05:00;False|2023-07-19T13:51:08.6482036-05:00;False|2023-07-19T13:48:43.5040900-05:00;True|2023-07-19T13:14:09.1358050-05:00;True|2023-07-19T12:57:44.8155576-05:00;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+</Project>
