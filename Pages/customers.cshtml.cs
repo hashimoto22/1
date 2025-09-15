@@ -8,7 +8,9 @@ using System.Data;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
-using Interop.QBXMLRP2;
+//using Interop.QBXMLRP2;
+using QBFC16Lib;
+using QBXMLRP2Lib;
 using System.Web;
 using Microsoft.AspNetCore.Http;
 using System.Text.Json;
@@ -20,8 +22,6 @@ namespace MyWebApp.Pages
     public class customersModel : PageModel
     {
 		public string MaxReturn = "10";
-        RequestProcessor2 rp = null;
-        string ticket = null;
 
         public void OnGet()
 		{
@@ -46,101 +46,123 @@ namespace MyWebApp.Pages
             ViewData["output"] = jsonString;
         }
 		
-		public Array getNext ( string response )
+		public string getNext(string response)
 		{
-
-			string[] values = { };
-
-
-            XmlDocument outputXMLDoc = new XmlDocument();
-            outputXMLDoc.LoadXml(response);
-            XmlNodeList qbXMLMsgsRsNodeList = outputXMLDoc.GetElementsByTagName("CustomerQueryRs");
-			string iteratorID = "";
-            if (qbXMLMsgsRsNodeList.Count > 0 )
-			{
-                XmlAttributeCollection rsAttributes = qbXMLMsgsRsNodeList.Item(0).Attributes;
-                //get the status Code, info and Severity
-                iteratorID = rsAttributes.GetNamedItem("iteratorID").Value;
-				//Console.WriteLine(iteratorID);
-				//Console.WriteLine( getCustomers( iteratorID , "Continue" ) );
-            }
-
-			//XmlAttributeCollection rsAttributes = qbXMLMsgsRsNodeList.Item(0).Attributes;
-			//string retStatusMessage = rsAttributes.GetNamedItem("retCount").Value;
-
-			
-
-                return values;
-
-        }
-
-		public string getCustomers ( string iteratorID , string iterator ) {
-            XmlDocument inputXMLDoc = new XmlDocument();
-			inputXMLDoc.AppendChild(inputXMLDoc.CreateXmlDeclaration("1.0", null, null));
-			inputXMLDoc.AppendChild(inputXMLDoc.CreateProcessingInstruction("qbxml", "version=\"12.0\""));
-			XmlElement qbXML = inputXMLDoc.CreateElement("QBXML");
-			inputXMLDoc.AppendChild(qbXML);
-			XmlElement qbXMLMsgsRq = inputXMLDoc.CreateElement("QBXMLMsgsRq");
-			qbXML.AppendChild(qbXMLMsgsRq);
-			qbXMLMsgsRq.SetAttribute("onError", "stopOnError");
-
-			XmlElement CustomerQueryRq = inputXMLDoc.CreateElement("CustomerQueryRq");
-			qbXMLMsgsRq.AppendChild(CustomerQueryRq);
-
-			string ListID = Request.Query["ListID"];
-            if (ListID != null && ListID.Length > 0)
-            {
-                CustomerQueryRq.AppendChild(inputXMLDoc.CreateElement("ListID")).InnerText = ListID;
-            } 
-			else {
-				CustomerQueryRq.AppendChild(inputXMLDoc.CreateElement("IncludeRetElement")).InnerText = "Name";
-				CustomerQueryRq.AppendChild(inputXMLDoc.CreateElement("IncludeRetElement")).InnerText = "ListID";
-			}
-            /*
-            CustomerQueryRq.SetAttribute("iterator", iterator );
-			if (iteratorID != null && iteratorID.Length > 0 )
-			{
-				CustomerQueryRq.SetAttribute("iteratorID", iteratorID);
-			}
-			*/
-
-            //            XmlElement MaxReturned = inputXMLDoc.CreateElement("MaxReturned");
-            //         CustomerQueryRq.AppendChild(MaxReturned);
-            //           inputXMLDoc.SelectSingleNode("QBXML/QBXMLMsgsRq/CustomerQueryRq/MaxReturned").InnerText = MaxReturn;
-            /*
-                       XmlElement ListID = inputXMLDoc.CreateElement("ListID");
-                       CustomerQueryRq.AppendChild(ListID);
-                       inputXMLDoc.SelectSingleNode("QBXML/QBXMLMsgsRq/CustomerQueryRq/ListID").InnerText = "8000001D-1689874244";
-            */
-            string input = inputXMLDoc.OuterXml;
-			Console.WriteLine( input );
-			
-			
-			string response = null;
 			try
 			{
+				XmlDocument outputXMLDoc = new XmlDocument();
+				outputXMLDoc.LoadXml(response);
+				XmlNodeList qbXMLMsgsRsNodeList = outputXMLDoc.GetElementsByTagName("CustomerQueryRs");
+				string iteratorID = "";
+				if (qbXMLMsgsRsNodeList.Count > 0)
+				{
+					XmlAttributeCollection rsAttributes = qbXMLMsgsRsNodeList.Item(0).Attributes;
+					//get the iteratorID for pagination
+					if (rsAttributes.GetNamedItem("iteratorID") != null)
+					{
+						iteratorID = rsAttributes.GetNamedItem("iteratorID").Value;
+					}
+				}
+				return iteratorID;
+			}
+			catch
+			{
+				return "";
+			}
+		}
+
+		public string getCustomers(string? iteratorID, string iterator)
+		{
+			RequestProcessor2? rp = null;
+			string? ticket = null;
+
+			try
+			{
+				// Create QBXML request
+				XmlDocument inputXMLDoc = new XmlDocument();
+				inputXMLDoc.AppendChild(inputXMLDoc.CreateXmlDeclaration("1.0", null, null));
+				inputXMLDoc.AppendChild(inputXMLDoc.CreateProcessingInstruction("qbxml", "version=\"13.0\""));
+				
+				XmlElement qbXML = inputXMLDoc.CreateElement("QBXML");
+				inputXMLDoc.AppendChild(qbXML);
+				
+				XmlElement qbXMLMsgsRq = inputXMLDoc.CreateElement("QBXMLMsgsRq");
+				qbXML.AppendChild(qbXMLMsgsRq);
+				qbXMLMsgsRq.SetAttribute("onError", "stopOnError");
+
+				XmlElement CustomerQueryRq = inputXMLDoc.CreateElement("CustomerQueryRq");
+				qbXMLMsgsRq.AppendChild(CustomerQueryRq);
+
+				// Set iterator attributes for pagination
+				CustomerQueryRq.SetAttribute("iterator", iterator);
+				if (!string.IsNullOrEmpty(iteratorID))
+				{
+					CustomerQueryRq.SetAttribute("iteratorID", iteratorID);
+				}
+
+				// Set MaxReturned
+				XmlElement MaxReturned = inputXMLDoc.CreateElement("MaxReturned");
+				MaxReturned.InnerText = MaxReturn;
+				CustomerQueryRq.AppendChild(MaxReturned);
+
+				// Handle specific ListID query
+				string? ListID = Request.Query["ListID"];
+				if (!string.IsNullOrEmpty(ListID))
+				{
+					XmlElement ListIDElement = inputXMLDoc.CreateElement("ListID");
+					ListIDElement.InnerText = ListID;
+					CustomerQueryRq.AppendChild(ListIDElement);
+				}
+				else
+				{
+					// Include comprehensive customer fields
+					string[] fields = {
+						"Name", "ListID", "CompanyName", "FirstName", "LastName", "Phone", "Email",
+						"BillAddress", "ShipAddress", "CreditLimit", "Balance", "TotalBalance",
+						"IsActive", "JobStatus", "Fax", "Website", "Notes", "CustomerTypeRef",
+						"TermsRef", "SalesRepRef", "PriceLevelRef", "CurrencyRef", "ItemSalesTaxRef",
+						"ResaleNumber", "AccountNumber", "CreditCardNumber", "JobStartDate",
+						"JobEndDate", "JobProjectedEndDate", "JobDescription", "JobTypeRef",
+						"AdditionalContactRef", "DefaultShipMethodRef", "DeliveryMethod",
+						"TaxRegistrationNumber", "IsUsingCustomerTaxCode", "CustomFieldList"
+					};
+
+					foreach (string field in fields)
+					{
+						XmlElement includeElement = inputXMLDoc.CreateElement("IncludeRetElement");
+						includeElement.InnerText = field;
+						CustomerQueryRq.AppendChild(includeElement);
+					}
+				}
+
+				string input = inputXMLDoc.OuterXml;
+				Console.WriteLine(input);
+
+				// Process request with QuickBooks
 				rp = new RequestProcessor2();
-				rp.OpenConnection("Hmm", "OrdrTakr QuickBooks Desktop Integration");
+				rp.OpenConnection("", "OrdrTakr QuickBooks Desktop Integration");
 				ticket = rp.BeginSession("", QBFileMode.qbFileOpenDoNotCare);
-				response = rp.ProcessRequest(ticket, input);
+				return rp.ProcessRequest(ticket, input);
 			}
 			catch (System.Runtime.InteropServices.COMException ex)
 			{
-				//MessageBox.Show( "COM Error Description = " +  ex.Message, "COM error" );
+				return ex.Message;
+			}
+			catch (Exception ex)
+			{
 				return ex.Message;
 			}
 			finally
 			{
-                if (ticket != null)
-                {
-                    rp.EndSession(ticket);
-                }
-                if (rp != null)
-                {
-                    rp.CloseConnection();
-                }
-            }
-			return response;
+				if (ticket != null)
+				{
+					rp?.EndSession(ticket);
+				}
+				if (rp != null)
+				{
+					rp.CloseConnection();
+				}
+			}
 		}
 
 
