@@ -1432,3 +1432,619 @@ Short answer: not a page number. It’s a server-side cursor.
 
 ---
 
+_**User (2025-09-12 19:00Z)**_
+
+and also I want do same fetching for items.
+
+---
+
+_**Assistant**_
+
+<think><details><summary>Thought Process</summary>**Implementing item fetching**
+
+I need to set up fetching items in a way that resembles how we handle invoices and customers. This means I should include all necessary fields, an iterator, and possibly a MaxReturned parameter, with OwnerID set to 0. So, I’ll need to edit Pages/items.cshtml.cs. My next step will be to read through that file to understand how best to implement these changes. I’m curious if there are any nuances I might be missing!</details></think>
+
+---
+
+I'll open `Pages/items.cshtml.cs` to add an ItemQueryRq with iterator and full field return.
+
+---
+
+Read file: undefined
+
+---
+
+<think><details><summary>Thought Process</summary>**Implementing invoice changes**
+
+I’m planning to reflect changes in the invoice by either hardcoding a maximum limit of 10 or using a query parameter for 'max'. I think minimal changes are best, so I'll set MaxReturned to 10, add the OwnerID element, and remove the IncludeRetElement additions. After that, I’ll implement everything and run read_lints for the file. Let's get this done!</details></think>
+
+---
+
+I'll update `Pages/items.cshtml.cs` to query all item fields: upgrade QBXML to 13.0, add iterator with `iterator`/`iteratorID`, add `MaxReturned` (10), remove the IncludeRetElement filters so the full `ItemRet` is returned, and include `OwnerID=0` to fetch custom fields. Then I'll check for lints.
+
+---
+
+
+
+---
+
+
+
+---
+
+- Iterator is a server-side cursor, not a page number. You start with iterator=Start, get back an iteratorID and iteratorRemainingCount, then call iterator=Continue with the same iteratorID until remaining is 0. Keep filters identical between calls.
+
+For items, I updated `Pages/items.cshtml.cs`:
+- QBXML 13.0, `ItemQueryRq` without IncludeRetElement filters to return full `ItemRet` payloads.
+- Added iterator + `MaxReturned=10`.
+- Added `OwnerID=0` so `DataExtRet` custom fields are included.
+- Supports `ListID` query param to get a specific item.
+
+Call examples:
+- All items first batch: `/items`
+- Next batch: `/items?iteratorID={from_last_response}`
+- Single item: `/items?ListID=8000001D-...`
+
+---
+
+_**User (2025-09-12 19:00Z)**_
+
+{
+  "QBXMLMsgsRs": {
+    "ItemQueryRs": {
+      "@statusCode": "0",
+      "@statusSeverity": "Info",
+      "@statusMessage": "Status OK",
+      "@iteratorRemainingCount": "31",
+      "@iteratorID": "{24f8a76a-8856-4766-997e-07997291ae22}",
+      "ItemServiceRet": [
+        {
+          "ListID": "10000-1199215018",
+          "TimeCreated": "2008-01-02T04:16:58\u002B09:00",
+          "TimeModified": "2007-12-16T08:05:41\u002B09:00",
+          "EditSequence": "1197759941",
+          "Name": "Consulting",
+          "FullName": "Consulting",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000002-1193777349",
+            "FullName": "G",
+            "#text": "80000002-1193777349G"
+          },
+          "SalesOrPurchase": {
+            "Price": "75.00",
+            "AccountRef": {
+              "ListID": "110000-1199214000",
+              "FullName": "Sales",
+              "#text": "110000-1199214000Sales"
+            },
+            "#text": "75.00110000-1199214000Sales"
+          },
+          "#text": "10000-11992150182008-01-02T04:16:58\u002B09:002007-12-16T08:05:41\u002B09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales"
+        },
+
+this is the items list reponse.
+
+---
+
+_**Assistant**_
+
+<think><details><summary>Thought Process</summary>**Addressing API response and pagination**
+
+I need to respond concisely to clarify what the user’s response indicates, especially related to pagination and any field coverage. I'll mention the issue of "#text" concatenations from the XmlJsonConverter and guide on extracting iteratorID for further calls. I'll also suggest including other item types besides ItemServiceRet, like ItemInventoryRet. It may be helpful to provide minimal code examples, including parameters for the next request, and to note how to handle "#text" fields.
+**Clarifying API response and next steps**
+
+I should confirm the status is OK, with 31 items remaining and the iteratorID provided. The next step is to call items using the same filters, continuing with iteratorID until no items remain. It's important to note that only ItemServiceRet is present in this batch. To retrieve all item types, the user should normalize on the client side by checking keys that end with "Ret." I suggest disabling "#text" fields by adjusting the converter settings. Lastly, optional filters and increasing MaxReturned could be beneficial.</details></think>
+
+---
+
+- Your query worked. Status OK, iteratorRemainingCount=31 means there are 31 more items to fetch. iteratorID is your server-side cursor.
+
+- How to get the next batch:
+  - Call the same endpoint again with the exact same filters and add:
+    - iterator=Continue
+    - iteratorID={24f8a76a-8856-4766-997e-07997291ae22}
+  - Repeat until iteratorRemainingCount becomes 0.
+
+- About the payload:
+  - You’re seeing ItemServiceRet here; other batches may include ItemInventoryRet, ItemNonInventoryRet, ItemAssemblyRet, ItemPaymentRet, etc. Normalize by treating any key that ends with Ret as an item record.
+  - The "#text" fields are artifacts from mixed XML content in your XML→JSON converter. You can safely ignore them, or adjust the converter to skip text node concatenation for complex elements.
+
+- Tips:
+  - Control batch size with MaxReturned (we set it to 10). Increase if you want fewer round-trips.
+  - If you included OwnerID=0, custom fields will appear as DataExtRet under each item when present.
+  - Keep all filters identical across Continue calls; you can’t “jump” to an arbitrary page number.
+
+---
+
+_**User (2025-09-12 19:00Z)**_
+
+{
+  "QBXMLMsgsRs": {
+    "ItemQueryRs": {
+      "@statusCode": "0",
+      "@statusSeverity": "Info",
+      "@statusMessage": "Status OK",
+      "@iteratorRemainingCount": "31",
+      "@iteratorID": "{24f8a76a-8856-4766-997e-07997291ae22}",
+      "ItemServiceRet": [
+        {
+          "ListID": "10000-1199215018",
+          "TimeCreated": "2008-01-02T04:16:58\u002B09:00",
+          "TimeModified": "2007-12-16T08:05:41\u002B09:00",
+          "EditSequence": "1197759941",
+          "Name": "Consulting",
+          "FullName": "Consulting",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000002-1193777349",
+            "FullName": "G",
+            "#text": "80000002-1193777349G"
+          },
+          "SalesOrPurchase": {
+            "Price": "75.00",
+            "AccountRef": {
+              "ListID": "110000-1199214000",
+              "FullName": "Sales",
+              "#text": "110000-1199214000Sales"
+            },
+            "#text": "75.00110000-1199214000Sales"
+          },
+          "#text": "10000-11992150182008-01-02T04:16:58\u002B09:002007-12-16T08:05:41\u002B09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales"
+        },
+        {
+          "ListID": "90000-1226959152",
+          "TimeCreated": "2008-11-18T06:59:12\u002B09:00",
+          "TimeModified": "2008-11-18T06:59:12\u002B09:00",
+          "EditSequence": "1226959152",
+          "Name": "League Fees",
+          "FullName": "League Fees",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000002-1193777349",
+            "FullName": "G",
+            "#text": "80000002-1193777349G"
+          },
+          "SalesOrPurchase": {
+            "Desc": "Monthly Charges",
+            "Price": "4500.00",
+            "AccountRef": {
+              "ListID": "110000-1199214000",
+              "FullName": "Sales",
+              "#text": "110000-1199214000Sales"
+            },
+            "#text": "Monthly Charges4500.00110000-1199214000Sales"
+          },
+          "#text": "90000-12269591522008-11-18T06:59:12\u002B09:002008-11-18T06:59:12\u002B09:001226959152League FeesLeague Feestrue0false80000002-1193777349GMonthly Charges4500.00110000-1199214000Sales"
+        }
+      ],
+      "ItemInventoryRet": [
+        {
+          "ListID": "120000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06\u002B09:00",
+          "TimeModified": "2008-12-16T07:15:06\u002B09:00",
+          "EditSequence": "1229379306",
+          "Name": "Hockey Sticks",
+          "FullName": "Hockey Sticks",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Hockey Sticks",
+          "SalesPrice": "0.00",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Hockey Sticks",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "0",
+          "AverageCost": "0.00",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "120000-12293793062008-12-16T07:15:06\u002B09:002008-12-16T07:15:06\u002B09:001229379306Hockey SticksHockey Stickstrue0false80000001-1193777349SHockey Sticks0.00110000-1199214000SalesHockey Sticks80000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000"
+        },
+        {
+          "ListID": "130000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06\u002B09:00",
+          "TimeModified": "2009-08-04T01:14:39\u002B09:00",
+          "EditSequence": "1229379955",
+          "Name": "Replica Mini Kitchener Blades",
+          "FullName": "Hockey Sticks:Replica Mini Kitchener Blades",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "120000-1229379306",
+            "FullName": "Hockey Sticks",
+            "#text": "120000-1229379306Hockey Sticks"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Replica Mini Kitchener Blades",
+          "SalesPrice": "8.95",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Replica Mini Kitchener Blades",
+          "PurchaseCost": "5.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "140",
+          "AverageCost": "5.40",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "130000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379955Replica Mini Kitchener BladesHockey Sticks:Replica Mini Kitchener Bladestrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Kitchener Blades8.95110000-1199214000SalesReplica Mini Kitchener Blades5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset1405.4000"
+        },
+        {
+          "ListID": "140000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06\u002B09:00",
+          "TimeModified": "2009-08-04T01:14:39\u002B09:00",
+          "EditSequence": "1229379969",
+          "Name": "Replica Mini Road Runners",
+          "FullName": "Hockey Sticks:Replica Mini Road Runners",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "120000-1229379306",
+            "FullName": "Hockey Sticks",
+            "#text": "120000-1229379306Hockey Sticks"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Replica Mini Road Runners",
+          "SalesPrice": "8.95",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Replica Mini Road Runners",
+          "PurchaseCost": "5.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "78",
+          "AverageCost": "5.40",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "140000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379969Replica Mini Road RunnersHockey Sticks:Replica Mini Road Runnerstrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Road Runners8.95110000-1199214000SalesReplica Mini Road Runners5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset785.4000"
+        },
+        {
+          "ListID": "150000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06\u002B09:00",
+          "TimeModified": "2009-08-04T01:14:39\u002B09:00",
+          "EditSequence": "1229379962",
+          "Name": "Replica Mini Team Green",
+          "FullName": "Hockey Sticks:Replica Mini Team Green",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "120000-1229379306",
+            "FullName": "Hockey Sticks",
+            "#text": "120000-1229379306Hockey Sticks"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Replica Mini Team Green",
+          "SalesPrice": "8.95",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Replica Mini Team Green",
+          "PurchaseCost": "5.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "98",
+          "AverageCost": "5.40",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "150000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379962Replica Mini Team GreenHockey Sticks:Replica Mini Team Greentrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Team Green8.95110000-1199214000SalesReplica Mini Team Green5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset985.4000"
+        },
+        {
+          "ListID": "160000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06\u002B09:00",
+          "TimeModified": "2009-08-04T01:14:39\u002B09:00",
+          "EditSequence": "1229379391",
+          "Name": "Mini Lord Stulney Cup",
+          "FullName": "Mini Lord Stulney Cup",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Silver Cup",
+          "SalesPrice": "84.95",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Silver Cup",
+          "PurchaseCost": "40.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "74",
+          "AverageCost": "43.20",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "160000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379391Mini Lord Stulney CupMini Lord Stulney Cuptrue0false80000001-1193777349SSilver Cup84.95110000-1199214000SalesSilver Cup40.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset7443.2000"
+        },
+        {
+          "ListID": "E0000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06\u002B09:00",
+          "TimeModified": "2008-12-16T08:08:15\u002B09:00",
+          "EditSequence": "1229382495",
+          "Name": "Replica Uniforms",
+          "FullName": "Replica Uniforms",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000006-1193777349",
+            "FullName": ".",
+            "#text": "80000006-1193777349."
+          },
+          "SalesDesc": "Replica Uniforms",
+          "SalesPrice": "0.00",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Replica Uniforms",
+          "PurchaseCost": "0.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000006-1193777349",
+            "FullName": ".",
+            "#text": "80000006-1193777349."
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "0",
+          "AverageCost": "0.00",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "E0000-12293793062008-12-16T07:15:06\u002B09:002008-12-16T08:08:15\u002B09:001229382495Replica UniformsReplica Uniformstrue0false80000006-1193777349.Replica Uniforms0.00110000-1199214000SalesReplica Uniforms0.0080000006-1193777349.170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000"
+        },
+        {
+          "ListID": "F0000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06\u002B09:00",
+          "TimeModified": "2009-08-04T01:14:39\u002B09:00",
+          "EditSequence": "1229379427",
+          "Name": "Kitchener Blades",
+          "FullName": "Replica Uniforms:Kitchener Blades",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "E0000-1229379306",
+            "FullName": "Replica Uniforms",
+            "#text": "E0000-1229379306Replica Uniforms"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Kitchener Blades",
+          "SalesPrice": "145.00",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Kitchener Blades",
+          "PurchaseCost": "70.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "31",
+          "AverageCost": "75.60",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "F0000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379427Kitchener BladesReplica Uniforms:Kitchener BladestrueE0000-1229379306Replica Uniforms1false80000001-1193777349SKitchener Blades145.00110000-1199214000SalesKitchener Blades70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset3175.6000"
+        },
+        {
+          "ListID": "100000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06\u002B09:00",
+          "TimeModified": "2009-08-04T01:14:39\u002B09:00",
+          "EditSequence": "1229379432",
+          "Name": "Road Runners",
+          "FullName": "Replica Uniforms:Road Runners",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "E0000-1229379306",
+            "FullName": "Replica Uniforms",
+            "#text": "E0000-1229379306Replica Uniforms"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Road Runners",
+          "SalesPrice": "145.00",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Road Runners",
+          "PurchaseCost": "70.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "85",
+          "AverageCost": "75.60",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "100000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379432Road RunnersReplica Uniforms:Road RunnerstrueE0000-1229379306Replica Uniforms1false80000001-1193777349SRoad Runners145.00110000-1199214000SalesRoad Runners70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset8575.6000"
+        }
+      ],
+      "#text": "10000-11992150182008-01-02T04:16:58\u002B09:002007-12-16T08:05:41\u002B09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales90000-12269591522008-11-18T06:59:12\u002B09:002008-11-18T06:59:12\u002B09:001226959152League FeesLeague Feestrue0false80000002-1193777349GMonthly Charges4500.00110000-1199214000Sales120000-12293793062008-12-16T07:15:06\u002B09:002008-12-16T07:15:06\u002B09:001229379306Hockey SticksHockey Stickstrue0false80000001-1193777349SHockey Sticks0.00110000-1199214000SalesHockey Sticks80000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000130000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379955Replica Mini Kitchener BladesHockey Sticks:Replica Mini Kitchener Bladestrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Kitchener Blades8.95110000-1199214000SalesReplica Mini Kitchener Blades5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset1405.4000140000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379969Replica Mini Road RunnersHockey Sticks:Replica Mini Road Runnerstrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Road Runners8.95110000-1199214000SalesReplica Mini Road Runners5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset785.4000150000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379962Replica Mini Team GreenHockey Sticks:Replica Mini Team Greentrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Team Green8.95110000-1199214000SalesReplica Mini Team Green5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset985.4000160000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379391Mini Lord Stulney CupMini Lord Stulney Cuptrue0false80000001-1193777349SSilver Cup84.95110000-1199214000SalesSilver Cup40.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset7443.2000E0000-12293793062008-12-16T07:15:06\u002B09:002008-12-16T08:08:15\u002B09:001229382495Replica UniformsReplica Uniformstrue0false80000006-1193777349.Replica Uniforms0.00110000-1199214000SalesReplica Uniforms0.0080000006-1193777349.170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000F0000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379427Kitchener BladesReplica Uniforms:Kitchener BladestrueE0000-1229379306Replica Uniforms1false80000001-1193777349SKitchener Blades145.00110000-1199214000SalesKitchener Blades70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset3175.6000100000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379432Road RunnersReplica Uniforms:Road RunnerstrueE0000-1229379306Replica Uniforms1false80000001-1193777349SRoad Runners145.00110000-1199214000SalesRoad Runners70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset8575.6000"
+    },
+    "#text": "10000-11992150182008-01-02T04:16:58\u002B09:002007-12-16T08:05:41\u002B09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales90000-12269591522008-11-18T06:59:12\u002B09:002008-11-18T06:59:12\u002B09:001226959152League FeesLeague Feestrue0false80000002-1193777349GMonthly Charges4500.00110000-1199214000Sales120000-12293793062008-12-16T07:15:06\u002B09:002008-12-16T07:15:06\u002B09:001229379306Hockey SticksHockey Stickstrue0false80000001-1193777349SHockey Sticks0.00110000-1199214000SalesHockey Sticks80000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000130000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379955Replica Mini Kitchener BladesHockey Sticks:Replica Mini Kitchener Bladestrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Kitchener Blades8.95110000-1199214000SalesReplica Mini Kitchener Blades5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset1405.4000140000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379969Replica Mini Road RunnersHockey Sticks:Replica Mini Road Runnerstrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Road Runners8.95110000-1199214000SalesReplica Mini Road Runners5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset785.4000150000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379962Replica Mini Team GreenHockey Sticks:Replica Mini Team Greentrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Team Green8.95110000-1199214000SalesReplica Mini Team Green5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset985.4000160000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379391Mini Lord Stulney CupMini Lord Stulney Cuptrue0false80000001-1193777349SSilver Cup84.95110000-1199214000SalesSilver Cup40.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset7443.2000E0000-12293793062008-12-16T07:15:06\u002B09:002008-12-16T08:08:15\u002B09:001229382495Replica UniformsReplica Uniformstrue0false80000006-1193777349.Replica Uniforms0.00110000-1199214000SalesReplica Uniforms0.0080000006-1193777349.170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000F0000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379427Kitchener BladesReplica Uniforms:Kitchener BladestrueE0000-1229379306Replica Uniforms1false80000001-1193777349SKitchener Blades145.00110000-1199214000SalesKitchener Blades70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset3175.6000100000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379432Road RunnersReplica Uniforms:Road RunnerstrueE0000-1229379306Replica Uniforms1false80000001-1193777349SRoad Runners145.00110000-1199214000SalesRoad Runners70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset8575.6000"
+  },
+  "#text": "10000-11992150182008-01-02T04:16:58\u002B09:002007-12-16T08:05:41\u002B09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales90000-12269591522008-11-18T06:59:12\u002B09:002008-11-18T06:59:12\u002B09:001226959152League FeesLeague Feestrue0false80000002-1193777349GMonthly Charges4500.00110000-1199214000Sales120000-12293793062008-12-16T07:15:06\u002B09:002008-12-16T07:15:06\u002B09:001229379306Hockey SticksHockey Stickstrue0false80000001-1193777349SHockey Sticks0.00110000-1199214000SalesHockey Sticks80000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000130000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379955Replica Mini Kitchener BladesHockey Sticks:Replica Mini Kitchener Bladestrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Kitchener Blades8.95110000-1199214000SalesReplica Mini Kitchener Blades5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset1405.4000140000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379969Replica Mini Road RunnersHockey Sticks:Replica Mini Road Runnerstrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Road Runners8.95110000-1199214000SalesReplica Mini Road Runners5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset785.4000150000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379962Replica Mini Team GreenHockey Sticks:Replica Mini Team Greentrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Team Green8.95110000-1199214000SalesReplica Mini Team Green5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset985.4000160000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379391Mini Lord Stulney CupMini Lord Stulney Cuptrue0false80000001-1193777349SSilver Cup84.95110000-1199214000SalesSilver Cup40.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset7443.2000E0000-12293793062008-12-16T07:15:06\u002B09:002008-12-16T08:08:15\u002B09:001229382495Replica UniformsReplica Uniformstrue0false80000006-1193777349.Replica Uniforms0.00110000-1199214000SalesReplica Uniforms0.0080000006-1193777349.170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000F0000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379427Kitchener BladesReplica Uniforms:Kitchener BladestrueE0000-1229379306Replica Uniforms1false80000001-1193777349SKitchener Blades145.00110000-1199214000SalesKitchener Blades70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset3175.6000100000-12293793062008-12-16T07:15:06\u002B09:002009-08-04T01:14:39\u002B09:001229379432Road RunnersReplica Uniforms:Road RunnerstrueE0000-1229379306Replica Uniforms1false80000001-1193777349SRoad Runners145.00110000-1199214000SalesRoad Runners70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset8575.6000"
+}
+
+
+
+this is the full reponse.
+as you can see, I can't find OwnerID. in the code, why do we have OwerID?
+
+---
+
+_**Assistant**_
+
+
+
+---
+
+- OwnerID in the request is a switch to include custom fields (DataExtRet). It does not echo back as a top-level field. You’ll only see OwnerID inside each DataExtRet when custom fields actually exist on that item.
+
+- Why you don’t see it:
+  - Your response doesn’t contain any DataExtRet nodes, so there’s no OwnerID to display.
+  - If there are no custom fields (UI-defined “Custom Fields” on items), QuickBooks won’t return DataExtRet.
+
+- How it works:
+  - Add OwnerID=0 in the request to ask QuickBooks to return all UI-defined custom fields (DataExtRet) for the entity.
+  - If you had app-defined extensions, you’d pass your app’s OwnerID GUID instead.
+  - Response shape when present:
+    - Item…Ret → DataExtRet[] → each DataExtRet has Name, DataExtType, DataExtValue, and OwnerID.
+
+- What to do:
+  - If you don’t need custom fields, you can remove OwnerID=0 from the request.
+  - If you expect custom fields but don’t see them, verify the items actually have custom fields in QuickBooks Desktop (Lists → Item List → Edit Item → Custom Fields). Then re-run the query with OwnerID=0.
+
+---
+

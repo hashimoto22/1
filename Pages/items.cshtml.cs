@@ -36,7 +36,7 @@ namespace MyWebApp.Pages
             */
             XmlDocument inputXMLDoc = new XmlDocument();
             inputXMLDoc.AppendChild(inputXMLDoc.CreateXmlDeclaration("1.0", null, null));
-            inputXMLDoc.AppendChild(inputXMLDoc.CreateProcessingInstruction("qbxml", "version=\"12.0\""));
+            inputXMLDoc.AppendChild(inputXMLDoc.CreateProcessingInstruction("qbxml", "version=\"13.0\""));
             XmlElement qbXML = inputXMLDoc.CreateElement("QBXML");
             inputXMLDoc.AppendChild(qbXML);
             XmlElement qbXMLMsgsRq = inputXMLDoc.CreateElement("QBXMLMsgsRq");
@@ -46,6 +46,24 @@ namespace MyWebApp.Pages
             XmlElement CustomerQueryRq = inputXMLDoc.CreateElement("ItemQueryRq");
             qbXMLMsgsRq.AppendChild(CustomerQueryRq);
 
+            // iterator support
+            string iteratorID = Request.Query["iteratorID"];
+            string iterator = "Start";
+            if (iteratorID != null && iteratorID.Length > 0)
+            {
+                iterator = "Continue";
+            }
+            CustomerQueryRq.SetAttribute("iterator", iterator);
+            if (!string.IsNullOrEmpty(iteratorID))
+            {
+                CustomerQueryRq.SetAttribute("iteratorID", iteratorID);
+            }
+
+            // limit batch size
+            XmlElement MaxReturned = inputXMLDoc.CreateElement("MaxReturned");
+            MaxReturned.InnerText = "10";
+            CustomerQueryRq.AppendChild(MaxReturned);
+
             string ListID = Request.Query["ListID"];
             if (ListID != null && ListID.Length > 0)
             {
@@ -53,9 +71,13 @@ namespace MyWebApp.Pages
             }
             else
             {
-                CustomerQueryRq.AppendChild(inputXMLDoc.CreateElement("IncludeRetElement")).InnerText = "Name";
-                CustomerQueryRq.AppendChild(inputXMLDoc.CreateElement("IncludeRetElement")).InnerText = "ListID";
+                // Return all standard fields (omit IncludeRetElement filters)
             }
+
+            // include custom fields (DataExtRet)
+            XmlElement OwnerID = inputXMLDoc.CreateElement("OwnerID");
+            OwnerID.InnerText = "0";
+            CustomerQueryRq.AppendChild(OwnerID);
 
 
             //string input = "<?qbxml version=\"12.0\"?><QBXML><QBXMLMsgsRq onError=\"stopOnError\"><AccountQueryRq requestID=\"2\"></AccountQueryRq></QBXMLMsgsRq></QBXML>";

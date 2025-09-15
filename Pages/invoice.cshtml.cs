@@ -8,7 +8,7 @@ using System.Data;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
-using QBXMLRP2;
+using QBXMLRP2Lib;
 using System.Web;
 using Microsoft.AspNetCore.Http;
 using System.Text.Json;
