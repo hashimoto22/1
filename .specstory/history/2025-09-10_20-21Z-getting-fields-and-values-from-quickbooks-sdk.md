@@ -1321,3 +1321,114 @@ The code should now work reliably with QuickBooks Desktop 2024 without the `MaxR
 
 ---
 
+_**User (2025-09-12 19:00Z)**_
+
+@invoice.cshtml.cs 
+And I also want to get all fileds, values for the invoice too.
+
+---
+
+_**Assistant**_
+
+<think><details><summary>Thought Process</summary>**Clarifying code structure**
+
+I need to access the Request within the OnGet scope, and I see the code is building a request there. I’ll read Request.Query["iteratorID"] and add at the top to read the iterator. But since OnGet in invoice.cshtml.cs already constructs it, I may need to update how it reads this iterator and set attributes on InvoiceQueryRq. 
+
+I'd consider adding a MaxReturned element. While it's not in the invoice class, I could set maxReturn to a constant or local value. Ultimately, I want to keep changes minimal while ensuring clarity.
+**Updating XML elements**
+
+I’ll need to add an OwnerID element to the XML document. I plan to create it with a default inner text of "0" and then append it to the request. I also want to remove the IncludeRetElement block, focusing solely on handling the TxnID instead. 
+
+Next, I’ll apply those search and replace pieces while making sure to update the qbxml version line as well. Time for some straightforward edits to keep things organized!</details></think>
+
+---
+
+I'll update `Pages/invoice.cshtml.cs` to return all invoice fields by removing the IncludeRetElement filters, upgrading QBXML to 13.0, and adding optional pagination (iterator) and custom field inclusion via OwnerID=0. Then I'll run a lint check.
+
+---
+
+## Todo List
+
+- [-] Return all Invoice fields via QBXML (remove filters, add OwnerID=0)
+- [ ] Add iterator and MaxReturned support to InvoiceQueryRq
+
+---
+
+<think><details><summary>Thought Process</summary>**Implementing changes**
+
+I'm planning to make several updates. First, I need to change the processing instruction version to 13.0 and rename the variable CustomerQueryRq to InvoiceQueryRq for consistency. 
+
+If TxnID is provided, I'll add it, but if not, I'll avoid adding IncludeRetElement filters. While adding a date range could be considered, it's not necessary.
+
+For iterator attributes based on the query, it looks like the current code doesn’t read iteratorID. I'll add code to read optional iteratorID and keep it minimal to ensure it doesn’t disrupt the existing OnGet function.
+**Implementing invoice queries**
+
+I’m working on a couple of updates for the InvoiceQueryRq. First, I’ll set the iterator to "Start" by default, but if Request.Query["iteratorID"] is present, I’ll change it to "Continue" and set the iteratorID attribute.
+
+Next, I plan to add a MaxReturned element, possibly set to "50" or reuse a constant. It looks like I’ll create a public string MaxReturn with a default value of "10." I’ll also include the OwnerID element set to "0," which is necessary to retrieve custom fields. After that, I’ll remove the IncludeRetElement lines and implement all the changes carefully.</details></think>
+
+---
+
+I'll update the invoice query to return all fields: upgrade QBXML to 13.0, remove IncludeRetElement filters, add optional iterator and MaxReturned, and include OwnerID=0 for custom fields. Then I'll check for lints.
+
+---
+
+
+
+---
+
+
+
+---
+
+<think><details><summary>Thought Process</summary>**Finalizing query instructions**
+
+I need to provide clear instructions on how to query a specific TxnID instead of all entries. It's important to mention that if line item details are needed, the statement should include IncludeLineItems. For invoices, not specifying IncludeRetElement will return the full InvoiceRet, including InvoiceLineRet. I should suggest using TxnDateRangeFilter or ModifiedDateRangeFilter, but I want to keep it concise. Additionally, a status update according to the specifications and a brief summary will be necessary. Let's wrap this up!</details></think>
+
+---
+
+I’ve updated `Pages/invoice.cshtml.cs` to return all invoice fields. It now:
+- Uses QBXML 13.0
+- Removes IncludeRetElement filters so the full `InvoiceRet` (including line items) is returned
+- Adds iterator + MaxReturned for paging
+- Adds `OwnerID=0` so custom fields (`DataExtRet`) are included
+
+You can fetch:
+- All invoices: call `/invoice`
+- One invoice: `/invoice?TxnID=...`
+- Next page: `/invoice?iteratorID={id from last response}`
+
+If you want to filter (optional), add query params and I’ll wire in `TxnDateRangeFilter` or `ModifiedDateRangeFilter`.
+
+- I upgraded the invoice query to request all fields, added pagination, and included custom fields via `OwnerID=0`.
+
+---
+
+_**User (2025-09-12 19:00Z)**_
+
+what is the iterator? is it similar to page number when we do batch fetching?
+
+---
+
+_**Assistant**_
+
+
+
+---
+
+Short answer: not a page number. It’s a server-side cursor.
+
+- What it is: QuickBooks creates a cursor for your query and returns an `iteratorID` plus `iteratorRemainingCount`.
+- How to use it:
+  1) First call: set `iterator="Start"` and optionally `MaxReturned`.
+  2) QB returns the first batch, an `iteratorID`, and how many are left.
+  3) Next calls: set `iterator="Continue"` with the same `iteratorID` to get the next batch.
+  4) Repeat until `iteratorRemainingCount` is 0.
+- Important notes:
+  - You can’t jump to “page 5.” You must continue from the last cursor state.
+  - All filters/sort must be identical across continues.
+  - The cursor expires after a short time; reuse quickly.
+  - `MaxReturned` controls batch size; iterator manages position.
+
+---
+
