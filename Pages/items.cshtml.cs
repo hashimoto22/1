@@ -46,25 +46,30 @@ namespace MyWebApp.Pages
             XmlElement CustomerQueryRq = inputXMLDoc.CreateElement("ItemQueryRq");
             qbXMLMsgsRq.AppendChild(CustomerQueryRq);
 
-            // iterator support
-            string iteratorID = Request.Query["iteratorID"];
-            string iterator = "Start";
-            if (iteratorID != null && iteratorID.Length > 0)
-            {
-                iterator = "Continue";
-            }
-            CustomerQueryRq.SetAttribute("iterator", iterator);
-            if (!string.IsNullOrEmpty(iteratorID))
-            {
-                CustomerQueryRq.SetAttribute("iteratorID", iteratorID);
-            }
-
-            // limit batch size
-            XmlElement MaxReturned = inputXMLDoc.CreateElement("MaxReturned");
-            MaxReturned.InnerText = "10";
-            CustomerQueryRq.AppendChild(MaxReturned);
-
             string ListID = Request.Query["ListID"];
+            bool isIdQuery = (ListID != null && ListID.Length > 0);
+            
+            // iterator support only when NOT querying by ListID
+            if (!isIdQuery)
+            {
+                string iteratorID = Request.Query["iteratorID"];
+                string iterator = "Start";
+                if (iteratorID != null && iteratorID.Length > 0)
+                {
+                    iterator = "Continue";
+                }
+                CustomerQueryRq.SetAttribute("iterator", iterator);
+                if (!string.IsNullOrEmpty(iteratorID))
+                {
+                    CustomerQueryRq.SetAttribute("iteratorID", iteratorID);
+                }
+
+                // limit batch size
+                XmlElement MaxReturned = inputXMLDoc.CreateElement("MaxReturned");
+                MaxReturned.InnerText = "10";
+                CustomerQueryRq.AppendChild(MaxReturned);
+            }
+
             if (ListID != null && ListID.Length > 0)
             {
                 CustomerQueryRq.AppendChild(inputXMLDoc.CreateElement("ListID")).InnerText = ListID;

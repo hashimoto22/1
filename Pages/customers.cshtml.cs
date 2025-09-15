@@ -93,21 +93,26 @@ namespace MyWebApp.Pages
 				XmlElement CustomerQueryRq = inputXMLDoc.CreateElement("CustomerQueryRq");
 				qbXMLMsgsRq.AppendChild(CustomerQueryRq);
 
-				// Set iterator attributes for pagination
-				CustomerQueryRq.SetAttribute("iterator", iterator);
-				if (!string.IsNullOrEmpty(iteratorID))
+				// Determine if this is an ID-based query
+				string? ListID = Request.Query["ListID"];
+				bool isIdQuery = !string.IsNullOrEmpty(ListID);
+
+				// Only use iterator/MaxReturned when NOT querying by ListID
+				if (!isIdQuery)
 				{
-					CustomerQueryRq.SetAttribute("iteratorID", iteratorID);
+					CustomerQueryRq.SetAttribute("iterator", iterator);
+					if (!string.IsNullOrEmpty(iteratorID))
+					{
+						CustomerQueryRq.SetAttribute("iteratorID", iteratorID);
+					}
+
+					XmlElement MaxReturned = inputXMLDoc.CreateElement("MaxReturned");
+					MaxReturned.InnerText = MaxReturn;
+					CustomerQueryRq.AppendChild(MaxReturned);
 				}
 
-				// Set MaxReturned
-				XmlElement MaxReturned = inputXMLDoc.CreateElement("MaxReturned");
-				MaxReturned.InnerText = MaxReturn;
-				CustomerQueryRq.AppendChild(MaxReturned);
-
 				// Handle specific ListID query
-				string? ListID = Request.Query["ListID"];
-				if (!string.IsNullOrEmpty(ListID))
+				if (isIdQuery)
 				{
 					XmlElement ListIDElement = inputXMLDoc.CreateElement("ListID");
 					ListIDElement.InnerText = ListID;
