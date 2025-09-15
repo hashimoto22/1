@@ -9,6 +9,7 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using Interop.QBXMLRP2;
+using MyWebApp.Services;
 using System.Web;
 using Microsoft.AspNetCore.Http;
 using System.Text.Json;
@@ -19,6 +20,12 @@ namespace MyWebApp.Pages
 {
     public class estimateModel : PageModel
     {
+        private readonly IQbSessionService _qb;
+
+        public estimateModel(IQbSessionService qb)
+        {
+            _qb = qb;
+        }
         public void OnGet()
         {
             //string input = "<?qbxml version=\"12.0\"?><QBXML><QBXMLMsgsRq onError=\"stopOnError\"><EstimateQueryRq requestID=\"2\"></EstimateQueryRq></QBXMLMsgsRq></QBXML>";
@@ -78,36 +85,8 @@ namespace MyWebApp.Pages
 
 
             Console.WriteLine(input);
-			//step3: do the qbXMLRP request
-			RequestProcessor2 rp = null;
-			string ticket = null;
-			string response = null;
-			try
-			{
-				rp = new RequestProcessor2();
-				rp.OpenConnection("Hmm", "OrdrTakr QuickBooks Desktop Integration");
-				ticket = rp.BeginSession("", QBFileMode.qbFileOpenDoNotCare);
-				response = rp.ProcessRequest(ticket, input);
-
-			}
-			catch (System.Runtime.InteropServices.COMException ex)
-			{
-				//MessageBox.Show( "COM Error Description = " +  ex.Message, "COM error" );
-				//var message = XDocument.Parse(ex.Message);
-				ViewData["output"] = ex.Message;
-				return;
-			}
-			finally
-			{
-				if (ticket != null)
-				{
-					rp.EndSession(ticket);
-				}
-				if (rp != null)
-				{
-					rp.CloseConnection();
-				}
-			};
+            //step3: do the qbXMLRP request via shared session
+            string response = _qb.ProcessRequest(input);
 			var doc = XDocument.Parse(response);
 			
 			// Convert XML to JSON

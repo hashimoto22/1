@@ -8,7 +8,8 @@ using System.Data;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
-using QBXMLRP2Lib;
+using Interop.QBXMLRP2;
+using MyWebApp.Services;
 using System.Web;
 using Microsoft.AspNetCore.Http;
 using System.Text.Json;
@@ -22,6 +23,12 @@ namespace MyWebApp.Pages
 {
     public class invoiceModel : PageModel
     {
+        private readonly IQbSessionService _qb;
+
+        public invoiceModel(IQbSessionService qb)
+        {
+            _qb = qb;
+        }
         public void OnGet()
         {
             XmlDocument inputXMLDoc = new XmlDocument();
@@ -79,36 +86,8 @@ namespace MyWebApp.Pages
             //80000026-1690231431
 
             Console.WriteLine(input);
-			//step3: do the qbXMLRP request
-			RequestProcessor2 rp = null;
-			string ticket = null;
-			string response = null;
-			try
-			{
-				rp = new RequestProcessor2();
-				rp.OpenConnection("Hmm", "OrdrTakr QuickBooks Desktop Integration");
-				ticket = rp.BeginSession("", QBFileMode.qbFileOpenDoNotCare);
-				response = rp.ProcessRequest(ticket, input);
-
-			}
-			catch (System.Runtime.InteropServices.COMException ex)
-			{
-				//MessageBox.Show( "COM Error Description = " +  ex.Message, "COM error" );
-				//var message = XDocument.Parse(ex.Message);
-				ViewData["output"] = ex.Message;
-				return;
-			}
-			finally
-			{
-				if (ticket != null)
-				{
-					rp.EndSession(ticket);
-				}
-				if (rp != null)
-				{
-					rp.CloseConnection();
-				}
-			};
+            //step3: do the qbXMLRP request via shared session
+            string response = _qb.ProcessRequest(input);
 			
 			var doc = XDocument.Parse(response);
 			

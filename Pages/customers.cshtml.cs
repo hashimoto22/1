@@ -9,8 +9,8 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 //using Interop.QBXMLRP2;
-using QBFC16Lib;
-using QBXMLRP2Lib;
+using MyWebApp.Services;
+using Interop.QBXMLRP2;
 using System.Web;
 using Microsoft.AspNetCore.Http;
 using System.Text.Json;
@@ -22,6 +22,13 @@ namespace MyWebApp.Pages
     public class customersModel : PageModel
     {
 		public string MaxReturn = "10";
+
+        private readonly IQbSessionService _qb;
+
+        public customersModel(IQbSessionService qb)
+        {
+            _qb = qb;
+        }
 
         public void OnGet()
 		{
@@ -73,8 +80,7 @@ namespace MyWebApp.Pages
 
 		public string getCustomers(string? iteratorID, string iterator)
 		{
-			RequestProcessor2? rp = null;
-			string? ticket = null;
+			// Use shared QuickBooks session
 
 			try
 			{
@@ -143,11 +149,8 @@ namespace MyWebApp.Pages
 				string input = inputXMLDoc.OuterXml;
 				Console.WriteLine(input);
 
-				// Process request with QuickBooks
-				rp = new RequestProcessor2();
-				rp.OpenConnection("", "OrdrTakr QuickBooks Desktop Integration");
-				ticket = rp.BeginSession("", QBFileMode.qbFileOpenDoNotCare);
-				return rp.ProcessRequest(ticket, input);
+				// Process request with shared QuickBooks session
+				return _qb.ProcessRequest(input);
 			}
 			catch (System.Runtime.InteropServices.COMException ex)
 			{
@@ -157,17 +160,7 @@ namespace MyWebApp.Pages
 			{
 				return ex.Message;
 			}
-			finally
-			{
-				if (ticket != null)
-				{
-					rp?.EndSession(ticket);
-				}
-				if (rp != null)
-				{
-					rp.CloseConnection();
-				}
-			}
+			finally { }
 		}
 
 

@@ -2,6 +2,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddSingleton<MyWebApp.Services.IQbSessionService, MyWebApp.Services.QbSessionService>();
 
 var app = builder.Build();
 
