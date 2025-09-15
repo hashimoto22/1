@@ -2048,3 +2048,100 @@ _**Assistant**_
 
 ---
 
+_**User (2025-09-12 19:00Z)**_
+
+And also I want to do al fetching for the estimate too
+
+---
+
+_**Assistant**_
+
+<think><details><summary>Thought Process</summary>**Updating estimate file**
+
+I need to update estimate.cshtml.cs with the necessary changes like QBXML 13.0, EstimateQueryRq, and details on the iterator. Specifically, I’ll set MaxReturned, with OwnerID at 0, and make TxnID optional. Then, I want to provide a brief explanation for these updates. I’ll ensure to use the tools for editing the file, along with status updates as specified before making any tool calls. Lastly, I’ll read the estimate file prior to edits.</details></think>
+
+---
+
+Let me open the estimate page file and update it to fetch all fields with iterator, MaxReturned, and OwnerID=0 like invoices and items.
+
+---
+
+Read file: undefined
+
+---
+
+
+
+---
+
+Let me update `Pages/estimate.cshtml.cs` to fetch all fields with iterator, MaxReturned, and OwnerID=0, similar to invoices and items.
+
+---
+
+
+
+---
+
+
+
+---
+
+<think><details><summary>Thought Process</summary>**Drafting response instructions**
+
+I need to respond concisely about the OwnerID absence being acceptable. The user wants to fetch estimates with all fields after we've edited the estimate file. I’ll provide brief instructions on how to call the estimates, noting the iterator behavior, the removal of IncludeRetElement, adding OwnerID=0, using QBXML 13.0, and MaxReturned limits. Since we made tool edits before, I need to include a micro-update, a concise status update, and examples for clarity.</details></think>
+
+---
+
+I updated `Pages/estimate.cshtml.cs` to fetch all fields like invoices/items.
+
+- What I changed:
+  - QBXML 13.0
+  - `EstimateQueryRq` with iterator (`iterator`, `iteratorID`) + `MaxReturned=10`
+  - Removed IncludeRetElement filters to return full `EstimateRet` (including line items)
+  - Added `OwnerID=0` so custom fields (`DataExtRet`) are included when present
+
+- How to call:
+  - First batch: `/estimate`
+  - Next batch: `/estimate?iteratorID={id from last response}`
+  - Single estimate: `/estimate?TxnID=...`
+
+- Notes:
+  - Iterator is a server-side cursor; keep filters identical between Continue calls.
+  - If no custom fields exist on the estimate, you won’t see `DataExtRet` even with `OwnerID=0`.
+
+---
+
+_**User (2025-09-12 19:00Z)**_
+
+ok, how can I do teh iteratorID query for the next batch?
+
+---
+
+_**Assistant**_
+
+<think><details><summary>Thought Process</summary>**Explaining iterator continue requests**
+
+I need to provide clear steps on how to perform iterator continue requests. I should highlight that their code already supports iterator functionality. For endpoints like items, invoice, and estimate, it's important to pass the `iteratorID` as a query parameter, so the server can manage start and continue attributes with retained filters. I might include an example of reading `iteratorRemainingCount` from previous responses. Additionally, I’ll touch on how to clear the iterator by omitting it or waiting for expiration. Keeping it concise sounds good!</details></think>
+
+---
+
+- Pass the iteratorID you received back on the next call and switch iterator to Continue. Your pages already read `iteratorID` from the query string and set `iterator="Start"` or `"Continue"`.
+
+Examples:
+- Items next batch:
+  - First: /items
+  - Next: /items?iteratorID={24f8a76a-8856-4766-997e-07997291ae22}
+- Invoices next batch:
+  - First: /invoice
+  - Next: /invoice?iteratorID={…}
+- Estimates next batch:
+  - First: /estimate
+  - Next: /estimate?iteratorID={…}
+
+Notes:
+- Keep all filters identical between calls (e.g., ListID, date ranges).
+- Continue until `iteratorRemainingCount` in the response is 0.
+- `MaxReturned` controls batch size; adjust if needed.
+
+---
+
