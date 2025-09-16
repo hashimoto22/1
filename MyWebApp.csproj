@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>llllll</UserSecretsId>
     <PlatformTarget>x86</PlatformTarget>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -75,6 +77,11 @@
 		<Reference Include="Interop.QBXMLRP2">
 			<HintPath>C:\Program Files\Common Files\Intuit\Sync\Interop.QBXMLRP2.dll</HintPath>
 		</Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+	  <PackageReference Include="Swashbuckle.AspNetCore.Filters" Version="7.0.10" />
 	</ItemGroup>
 
 </Project>
