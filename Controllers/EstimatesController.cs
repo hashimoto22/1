@@ -63,10 +63,21 @@ namespace MyWebApp.Controllers
             owner.InnerText = "0";
             rq.AppendChild(owner);
 
-            string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
-            var xdoc = XDocument.Parse(response);
-            var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
-            return Content(json, "application/json");
+            try
+            {
+                string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
+                var xdoc = XDocument.Parse(response);
+                var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
+                return Content(json, "application/json");
+            }
+            catch (QbSdkException ex)
+            {
+                return StatusCode(500, new { errorCode = ex.ErrorCode, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { errorCode = "UNEXPECTED_ERROR", message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -125,10 +136,21 @@ namespace MyWebApp.Controllers
                 }
             }
 
-            string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
-            var xdoc = XDocument.Parse(response);
-            var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
-            return Content(json, "application/json");
+            try
+            {
+                string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
+                var xdoc = XDocument.Parse(response);
+                var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
+                return Content(json, "application/json");
+            }
+            catch (QbSdkException ex)
+            {
+                return StatusCode(500, new { errorCode = ex.ErrorCode, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { errorCode = "UNEXPECTED_ERROR", message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -166,10 +188,21 @@ namespace MyWebApp.Controllers
             if (!string.IsNullOrWhiteSpace(body.Memo)) mod.AppendChild(inputXMLDoc.CreateElement("Memo")).InnerText = body.Memo;
             if (!string.IsNullOrWhiteSpace(body.TxnDate)) mod.AppendChild(inputXMLDoc.CreateElement("TxnDate")).InnerText = body.TxnDate;
 
-            string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
-            var xdoc = XDocument.Parse(response);
-            var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
-            return Content(json, "application/json");
+            try
+            {
+                string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
+                var xdoc = XDocument.Parse(response);
+                var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
+                return Content(json, "application/json");
+            }
+            catch (QbSdkException ex)
+            {
+                return StatusCode(500, new { errorCode = ex.ErrorCode, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { errorCode = "UNEXPECTED_ERROR", message = ex.Message });
+            }
         }
 
         /// <summary>
