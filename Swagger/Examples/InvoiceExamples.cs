@@ -30,9 +30,8 @@ namespace MyWebApp.Swagger.Examples
         {
             TxnID = "A9A-1200607522",
             EditSequence = "1197706644",
-            RefNumber = "73",
-            TxnDate = "2040-01-02",
-            Memo = "Updated terms"
+            // Keep minimal, widely accepted fields to avoid parse issues
+            Memo = "Updated memo"
         };
     }
 

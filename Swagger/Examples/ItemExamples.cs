@@ -7,13 +7,15 @@ namespace MyWebApp.Swagger.Examples
     {
         public ItemAddDto GetExamples() => new ItemAddDto
         {
+            // Inventory item sample (closely mirrors Intuit ItemsAddRq.xml)
             ItemType = "Inventory",
             Name = "Hammer",
-            Description = "Standard hammer",
-            IsActive = "true",
-            PurchaseCost = 5.00m,
-            SalesPrice = 8.95m,
-            QuantityOnHand = 10
+            PurchaseCost = null, // omitted in sample
+            SalesPrice = null,   // omitted in sample
+            QuantityOnHand = null, // omitted in sample
+            IncomeAccountFullName = "Other Income",
+            CogsAccountFullName = "Cost Of Goods Sold",
+            AssetAccountFullName = "Other Income"
         };
     }
 

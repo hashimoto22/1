@@ -6,7 +6,6 @@ using MyWebApp.Utils;
 using System.Text.Json;
 using MyWebApp.Models;
 using Swashbuckle.AspNetCore.Filters;
-using Swashbuckle.AspNetCore.Annotations;
 
 namespace MyWebApp.Controllers
 {
@@ -31,7 +30,7 @@ namespace MyWebApp.Controllers
         /// <param name="iteratorID">Optional iterator ID for pagination continuation</param>
         /// <returns>Item data in JSON format</returns>
         [HttpGet]
-        [SwaggerResponse(200, "OK", typeof(object))]
+        [ProducesResponseType(typeof(object), 200)]
         [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.ItemGetResponseExample))]
         public IActionResult Get([FromQuery] string? ListID, [FromQuery] string? iteratorID)
         {
@@ -66,10 +65,21 @@ namespace MyWebApp.Controllers
             owner.InnerText = "0";
             rq.AppendChild(owner);
 
-            string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
-            var xdoc = XDocument.Parse(response);
-            var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
-            return Content(json, "application/json");
+            try
+            {
+                string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
+                var xdoc = XDocument.Parse(response);
+                var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
+                return Content(json, "application/json");
+            }
+            catch (QbSdkException ex)
+            {
+                return StatusCode(500, new { errorCode = ex.ErrorCode, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { errorCode = "UNEXPECTED_ERROR", message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -79,7 +89,7 @@ namespace MyWebApp.Controllers
         /// <returns>Created item data in JSON format</returns>
         [HttpPost]
         [SwaggerRequestExample(typeof(ItemAddDto), typeof(MyWebApp.Swagger.Examples.ItemAddDtoExample))]
-        [SwaggerResponse(200, "OK", typeof(object))]
+        [ProducesResponseType(typeof(object), 200)]
         [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.ItemAddResponseExample))]
         [Consumes("application/json")]
         [Produces("application/json")]
@@ -111,16 +121,53 @@ namespace MyWebApp.Controllers
                 if (dto.PurchaseCost.HasValue) add.AppendChild(inputXMLDoc.CreateElement("PurchaseCost")).InnerText = dto.PurchaseCost.Value.ToString();
                 if (dto.SalesPrice.HasValue) add.AppendChild(inputXMLDoc.CreateElement("SalesPrice")).InnerText = dto.SalesPrice.Value.ToString();
                 if (dto.QuantityOnHand.HasValue) add.AppendChild(inputXMLDoc.CreateElement("QuantityOnHand")).InnerText = dto.QuantityOnHand.Value.ToString();
+                if (!string.IsNullOrWhiteSpace(dto.IncomeAccountFullName))
+                {
+                    var income = inputXMLDoc.CreateElement("IncomeAccountRef"); add.AppendChild(income);
+                    income.AppendChild(inputXMLDoc.CreateElement("FullName")).InnerText = dto.IncomeAccountFullName;
+                }
+                if (!string.IsNullOrWhiteSpace(dto.CogsAccountFullName))
+                {
+                    var cogs = inputXMLDoc.CreateElement("COGSAccountRef"); add.AppendChild(cogs);
+                    cogs.AppendChild(inputXMLDoc.CreateElement("FullName")).InnerText = dto.CogsAccountFullName;
+                }
+                if (!string.IsNullOrWhiteSpace(dto.AssetAccountFullName))
+                {
+                    var asset = inputXMLDoc.CreateElement("AssetAccountRef"); add.AppendChild(asset);
+                    asset.AppendChild(inputXMLDoc.CreateElement("FullName")).InnerText = dto.AssetAccountFullName;
+                }
             }
             else
             {
-                if (dto.Rate.HasValue) add.AppendChild(inputXMLDoc.CreateElement("Rate")).InnerText = dto.Rate.Value.ToString();
+                if (dto.Rate.HasValue || !string.IsNullOrWhiteSpace(dto.Description) || !string.IsNullOrWhiteSpace(dto.AccountRefFullName))
+                {
+                    var sop = inputXMLDoc.CreateElement("SalesOrPurchase");
+                    add.AppendChild(sop);
+                    if (!string.IsNullOrWhiteSpace(dto.Description)) sop.AppendChild(inputXMLDoc.CreateElement("Desc")).InnerText = dto.Description;
+                    if (dto.Rate.HasValue) sop.AppendChild(inputXMLDoc.CreateElement("Price")).InnerText = dto.Rate.Value.ToString();
+                    if (!string.IsNullOrWhiteSpace(dto.AccountRefFullName))
+                    {
+                        var acct = inputXMLDoc.CreateElement("AccountRef"); sop.AppendChild(acct);
+                        acct.AppendChild(inputXMLDoc.CreateElement("FullName")).InnerText = dto.AccountRefFullName;
+                    }
+                }
             }
 
-            string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
-            var xdoc = XDocument.Parse(response);
-            var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
-            return Content(json, "application/json");
+            try
+            {
+                string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
+                var xdoc = XDocument.Parse(response);
+                var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
+                return Content(json, "application/json");
+            }
+            catch (QbSdkException ex)
+            {
+                return StatusCode(500, new { errorCode = ex.ErrorCode, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { errorCode = "UNEXPECTED_ERROR", message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -130,7 +177,7 @@ namespace MyWebApp.Controllers
         /// <returns>Updated item data in JSON format</returns>
         [HttpPut]
         [SwaggerRequestExample(typeof(ItemModDto), typeof(MyWebApp.Swagger.Examples.ItemModDtoExample))]
-        [SwaggerResponse(200, "OK", typeof(object))]
+        [ProducesResponseType(typeof(object), 200)]
         [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.ItemModResponseExample))]
         [Consumes("application/json")]
         [Produces("application/json")]
@@ -165,16 +212,53 @@ namespace MyWebApp.Controllers
             {
                 if (dto.PurchaseCost.HasValue) mod.AppendChild(inputXMLDoc.CreateElement("PurchaseCost")).InnerText = dto.PurchaseCost.Value.ToString();
                 if (dto.SalesPrice.HasValue) mod.AppendChild(inputXMLDoc.CreateElement("SalesPrice")).InnerText = dto.SalesPrice.Value.ToString();
+                if (!string.IsNullOrWhiteSpace(dto.IncomeAccountFullName))
+                {
+                    var income = inputXMLDoc.CreateElement("IncomeAccountRef"); mod.AppendChild(income);
+                    income.AppendChild(inputXMLDoc.CreateElement("FullName")).InnerText = dto.IncomeAccountFullName;
+                }
+                if (!string.IsNullOrWhiteSpace(dto.CogsAccountFullName))
+                {
+                    var cogs = inputXMLDoc.CreateElement("COGSAccountRef"); mod.AppendChild(cogs);
+                    cogs.AppendChild(inputXMLDoc.CreateElement("FullName")).InnerText = dto.CogsAccountFullName;
+                }
+                if (!string.IsNullOrWhiteSpace(dto.AssetAccountFullName))
+                {
+                    var asset = inputXMLDoc.CreateElement("AssetAccountRef"); mod.AppendChild(asset);
+                    asset.AppendChild(inputXMLDoc.CreateElement("FullName")).InnerText = dto.AssetAccountFullName;
+                }
             }
             else
             {
-                if (dto.Rate.HasValue) mod.AppendChild(inputXMLDoc.CreateElement("Rate")).InnerText = dto.Rate.Value.ToString();
+                if (dto.Rate.HasValue || !string.IsNullOrWhiteSpace(dto.Description) || !string.IsNullOrWhiteSpace(dto.AccountRefFullName))
+                {
+                    var sop = inputXMLDoc.CreateElement("SalesOrPurchase");
+                    mod.AppendChild(sop);
+                    if (!string.IsNullOrWhiteSpace(dto.Description)) sop.AppendChild(inputXMLDoc.CreateElement("Desc")).InnerText = dto.Description;
+                    if (dto.Rate.HasValue) sop.AppendChild(inputXMLDoc.CreateElement("Price")).InnerText = dto.Rate.Value.ToString();
+                    if (!string.IsNullOrWhiteSpace(dto.AccountRefFullName))
+                    {
+                        var acct = inputXMLDoc.CreateElement("AccountRef"); sop.AppendChild(acct);
+                        acct.AppendChild(inputXMLDoc.CreateElement("FullName")).InnerText = dto.AccountRefFullName;
+                    }
+                }
             }
 
-            string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
-            var xdoc = XDocument.Parse(response);
-            var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
-            return Content(json, "application/json");
+            try
+            {
+                string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
+                var xdoc = XDocument.Parse(response);
+                var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
+                return Content(json, "application/json");
+            }
+            catch (QbSdkException ex)
+            {
+                return StatusCode(500, new { errorCode = ex.ErrorCode, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { errorCode = "UNEXPECTED_ERROR", message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -183,7 +267,7 @@ namespace MyWebApp.Controllers
         /// <param name="ListID">Item ListID to delete</param>
         /// <returns>Deletion result in JSON format</returns>
         [HttpDelete]
-        [SwaggerResponse(200, "OK", typeof(object))]
+        [ProducesResponseType(typeof(object), 200)]
         [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.ItemDeleteResponseExample))]
         public IActionResult Delete([FromQuery] string ListID)
         {
@@ -201,10 +285,21 @@ namespace MyWebApp.Controllers
             rq.AppendChild(inputXMLDoc.CreateElement("ListDelType")).InnerText = "Item";
             rq.AppendChild(inputXMLDoc.CreateElement("ListID")).InnerText = ListID;
 
-            string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
-            var xdoc = XDocument.Parse(response);
-            var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
-            return Content(json, "application/json");
+            try
+            {
+                string response = _qb.ProcessRequest(inputXMLDoc.OuterXml);
+                var xdoc = XDocument.Parse(response);
+                var json = XmlJsonConverter.ConvertXmlToJsonString(xdoc);
+                return Content(json, "application/json");
+            }
+            catch (QbSdkException ex)
+            {
+                return StatusCode(500, new { errorCode = ex.ErrorCode, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { errorCode = "UNEXPECTED_ERROR", message = ex.Message });
+            }
         }
     }
 }

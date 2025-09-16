@@ -20,6 +20,16 @@ namespace MyWebApp.Models
         public decimal? QuantityOnHand { get; set; }
         /// <summary>Service only (Rate)</summary>
         public decimal? Rate { get; set; }
+
+        // Accounts (FullName)
+        /// <summary>Inventory only: Income account FullName</summary>
+        public string? IncomeAccountFullName { get; set; }
+        /// <summary>Inventory only: COGS account FullName</summary>
+        public string? CogsAccountFullName { get; set; }
+        /// <summary>Inventory only: Asset account FullName</summary>
+        public string? AssetAccountFullName { get; set; }
+        /// <summary>Service only: SalesOrPurchase.AccountRef FullName</summary>
+        public string? AccountRefFullName { get; set; }
     }
 
     public class ItemModDto
@@ -39,6 +49,12 @@ namespace MyWebApp.Models
         public decimal? SalesPrice { get; set; }
         /// <summary>Service only (Rate)</summary>
         public decimal? Rate { get; set; }
+
+        // Accounts (optional on mod)
+        public string? IncomeAccountFullName { get; set; }
+        public string? CogsAccountFullName { get; set; }
+        public string? AssetAccountFullName { get; set; }
+        public string? AccountRefFullName { get; set; }
     }
 }
 
