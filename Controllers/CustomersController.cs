@@ -7,6 +7,7 @@ using MyWebApp.Models;
 using Swashbuckle.AspNetCore.Filters;
 using System.Globalization;
 using System.Text.Json;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace MyWebApp.Controllers
 {
@@ -31,6 +32,7 @@ namespace MyWebApp.Controllers
         /// <param name="iteratorID">Optional iterator ID for pagination continuation</param>
         /// <returns>Customer data in JSON format</returns>
         [HttpGet]
+        [SwaggerResponse(200, "OK", typeof(object))]
         [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.CustomerGetResponseExample))]
         [SwaggerResponseExample(400, typeof(MyWebApp.Swagger.Examples.CustomerGetErrorResponseExample))]
         [Produces("application/json")]
@@ -80,6 +82,7 @@ namespace MyWebApp.Controllers
         /// <returns>Created customer data in JSON format</returns>
         [HttpPost]
         [SwaggerRequestExample(typeof(CustomerAddDto), typeof(MyWebApp.Swagger.Examples.CustomerAddDtoExample))]
+        [SwaggerResponse(200, "OK", typeof(object))]
         [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.CustomerAddResponseExample))]
         [Consumes("application/json")]
         [Produces("application/json")]
@@ -148,6 +151,7 @@ namespace MyWebApp.Controllers
         /// <returns>Updated customer data in JSON format</returns>
         [HttpPut]
         [SwaggerRequestExample(typeof(CustomerModDto), typeof(MyWebApp.Swagger.Examples.CustomerModDtoExample))]
+        [SwaggerResponse(200, "OK", typeof(object))]
         [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.CustomerModResponseExample))]
         [SwaggerResponseExample(400, typeof(MyWebApp.Swagger.Examples.CustomerModErrorResponseExample))]
         [Consumes("application/json")]
@@ -193,6 +197,7 @@ namespace MyWebApp.Controllers
         /// <param name="ListID">Customer ListID to delete</param>
         /// <returns>Deletion result in JSON format</returns>
         [HttpDelete]
+        [SwaggerResponse(200, "OK", typeof(object))]
         [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.CustomerDeleteResponseExample))]
         [SwaggerResponseExample(400, typeof(MyWebApp.Swagger.Examples.CustomerDeleteErrorResponseExample))]
         [Produces("application/json")]

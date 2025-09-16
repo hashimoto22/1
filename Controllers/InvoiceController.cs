@@ -7,6 +7,7 @@ using MyWebApp.Models;
 using System.Text.Json;
 using Swashbuckle.AspNetCore.Filters;
 using System.Globalization;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace MyWebApp.Controllers
 {
@@ -76,6 +77,7 @@ namespace MyWebApp.Controllers
         /// <returns>Created invoice data in JSON format</returns>
         [HttpPost]
         [SwaggerRequestExample(typeof(InvoiceAddDto), typeof(MyWebApp.Swagger.Examples.InvoiceAddDtoExample))]
+        [SwaggerResponse(200, "OK", typeof(object))]
         [Consumes("application/json")]
         [Produces("application/json")]
         public IActionResult Post([FromBody] InvoiceAddDto dto)
@@ -156,6 +158,7 @@ namespace MyWebApp.Controllers
         /// <returns>Updated invoice data in JSON format</returns>
         [HttpPut]
         [SwaggerRequestExample(typeof(InvoiceModDto), typeof(MyWebApp.Swagger.Examples.InvoiceModDtoExample))]
+        [SwaggerResponse(200, "OK", typeof(object))]
         [Consumes("application/json")]
         [Produces("application/json")]
         public IActionResult Put([FromBody] InvoiceModDto dto)
@@ -196,6 +199,7 @@ namespace MyWebApp.Controllers
         /// <param name="TxnID">Invoice TxnID to delete</param>
         /// <returns>Deletion result in JSON format</returns>
         [HttpDelete]
+        [SwaggerResponse(200, "OK", typeof(object))]
         public IActionResult Delete([FromQuery] string TxnID)
         {
             XmlDocument inputXMLDoc = new XmlDocument();

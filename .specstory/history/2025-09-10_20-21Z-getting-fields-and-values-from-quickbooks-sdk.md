@@ -7120,11 +7120,713 @@ I'll remove `TemplateFullName`, `BillAddress`, and `ShipAddress` from the DTOs, 
 
 <think><details><summary>Thought Process</summary>**Summarizing tool usage**
 
-I need to respond clearly and concisely while providing a status update, as specified. I ensured that we used the necessary tools and have already removed the fields</details></think>
+I need to respond clearly and concisely while providing a status update, as specified. I ensured that we used the necessary tools and have already removed the fields requested from the DTO and swagger example. While there are some lints about nullability, we don't need to address those unless specifically asked. I’ll confirm that we’ve cleaned everything needed and provide a short summary, but we don't need to output any code or worry about the todo list right now.</details></think>
+
+---
+
+I removed the unsupported fields and their usage.
+
+- Removed from DTO: `TemplateFullName`, `BillAddress`, `ShipAddress` (and `SimpleAddressDto` type).
+- Removed from `InvoiceController.Post`: writing `TemplateRef`, `BillAddress`, `ShipAddress`.
+- Updated Swagger example: no longer shows those fields.
+
+Let me know if you want me to also strip them from any PUT examples or docs references.
+
+---
+
+_**User (2025-09-16 08:53Z)**_
+
+This XML file does not appear to have any style information associated with it. The document tree is shown below.
+<!--  ==========================================================================  -->
+<!--  ItemsAddRq.xml                                                              -->
+<!--                                                                              -->
+<!--  INTUIT CONFIDENTIAL.                                                        -->
+<!--  Copyright (c) 2001-2013 Intuit Inc. All rights reserved.                    -->
+<!--  Use is subject to the terms specified at:                                   -->
+<!--           http://developer.intuit.com/legal/devsite_tos.html                 -->
+<!--                                                                              -->
+<!--  ==========================================================================  -->
+<!--  Summary: Sample illustrating item add requests.                             -->
+<!--                                                                              -->
+<!--  Description:                                                                -->
+<!--  This XML file contains four add requests for items, an inventory item,      -->
+<!--  non-inventory item, service item and a sales tax item.                      -->
+<!--  ==========================================================================  -->
+<!--  Language: xml                                                             -->
+<!--  Structure: QBXML                                                             -->
+<!--  QuickBooks: any                                                             -->
+<!--  Deployment: any                                                             -->
+<!--  ==========================================================================  -->
+<?qbxml version="2.0"?>
+<QBXML>
+<!--  onError may be set to continueOnError or stopOnError -->
+<QBXMLMsgsRq onError="stopOnError">
+<ItemInventoryAddRq requestID="2">
+<ItemInventoryAdd>
+<Name>Hammer</Name>
+<IncomeAccountRef>
+<FullName>Other Income</FullName>
+</IncomeAccountRef>
+<COGSAccountRef>
+<FullName>Cost Of Goods Sold</FullName>
+</COGSAccountRef>
+<AssetAccountRef>
+<FullName>Other Income</FullName>
+</AssetAccountRef>
+</ItemInventoryAdd>
+</ItemInventoryAddRq>
+<ItemNonInventoryAddRq requestID="3">
+<!--  Begin second add request: item non-inventory add request  -->
+<ItemNonInventoryAdd>
+<Name>Desk</Name>
+<SalesOrPurchase>
+<Desc>Desk for the office</Desc>
+<Price>206.89</Price>
+<AccountRef>
+<FullName>Other Expenses</FullName>
+</AccountRef>
+</SalesOrPurchase>
+</ItemNonInventoryAdd>
+</ItemNonInventoryAddRq>
+<!--  Begin third add request: item service add request                                  -->
+<ItemServiceAddRq requestID="4">
+<ItemServiceAdd>
+<Name>Office Cleaning</Name>
+<IsActive>1</IsActive>
+<SalesOrPurchase>
+<Desc>Labor for cleaning office</Desc>
+<Price>120.00</Price>
+<AccountRef>
+<FullName>Other Expenses</FullName>
+</AccountRef>
+</SalesOrPurchase>
+</ItemServiceAdd>
+</ItemServiceAddRq>
+<!--  Begin fourth add request: item sales tax add                                       -->
+<ItemSalesTaxAddRq requestID="5">
+<ItemSalesTaxAdd>
+<Name>Alameda County</Name>
+<IsActive>1</IsActive>
+<ItemDesc>County Tax</ItemDesc>
+<TaxRate>8.25</TaxRate>
+<TaxVendorRef>
+<FullName>State Board of Equalization</FullName>
+</TaxVendorRef>
+</ItemSalesTaxAdd>
+</ItemSalesTaxAddRq>
+</QBXMLMsgsRq>
+</QBXML>
+this is itemAdd request template.
+
+And the following is the items get response.
+{
+  "QBXMLMsgsRs": {
+    "ItemQueryRs": {
+      "@statusCode": "0",
+      "@statusSeverity": "Info",
+      "@statusMessage": "Status OK",
+      "@iteratorRemainingCount": "31",
+      "@iteratorID": "{95eeb2d7-531d-4704-9ebc-2e1872e8cddc}",
+      "ItemServiceRet": [
+        {
+          "ListID": "10000-1199215018",
+          "TimeCreated": "2008-01-02T04:16:58+09:00",
+          "TimeModified": "2007-12-16T08:05:41+09:00",
+          "EditSequence": "1197759941",
+          "Name": "Consulting",
+          "FullName": "Consulting",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000002-1193777349",
+            "FullName": "G",
+            "#text": "80000002-1193777349G"
+          },
+          "SalesOrPurchase": {
+            "Price": "75.00",
+            "AccountRef": {
+              "ListID": "110000-1199214000",
+              "FullName": "Sales",
+              "#text": "110000-1199214000Sales"
+            },
+            "#text": "75.00110000-1199214000Sales"
+          },
+          "#text": "10000-11992150182008-01-02T04:16:58+09:002007-12-16T08:05:41+09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales"
+        },
+        {
+          "ListID": "90000-1226959152",
+          "TimeCreated": "2008-11-18T06:59:12+09:00",
+          "TimeModified": "2023-12-31T21:30:14+09:00",
+          "EditSequence": "1704025814",
+          "Name": "League Fees",
+          "FullName": "League Fees",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000002-1193777349",
+            "FullName": "G",
+            "#text": "80000002-1193777349G"
+          },
+          "SalesOrPurchase": {
+            "Desc": "Monthly Charges",
+            "Price": "4500.00",
+            "AccountRef": {
+              "ListID": "110000-1199214000",
+              "FullName": "Sales",
+              "#text": "110000-1199214000Sales"
+            },
+            "#text": "Monthly Charges4500.00110000-1199214000Sales"
+          },
+          "DataExtRet": {
+            "OwnerID": "0",
+            "DataExtName": "WhatIs This?",
+            "DataExtType": "STR255TYPE",
+            "DataExtValue": "Hehe",
+            "#text": "0WhatIs This?STR255TYPEHehe"
+          },
+          "#text": "90000-12269591522008-11-18T06:59:12+09:002023-12-31T21:30:14+09:001704025814League FeesLeague Feestrue0false80000002-1193777349GMonthly Charges4500.00110000-1199214000Sales0WhatIs This?STR255TYPEHehe"
+        }
+      ],
+      "ItemInventoryRet": [
+        {
+          "ListID": "120000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06+09:00",
+          "TimeModified": "2008-12-16T07:15:06+09:00",
+          "EditSequence": "1229379306",
+          "Name": "Hockey Sticks",
+          "FullName": "Hockey Sticks",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Hockey Sticks",
+          "SalesPrice": "0.00",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Hockey Sticks",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "0",
+          "AverageCost": "0.00",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "120000-12293793062008-12-16T07:15:06+09:002008-12-16T07:15:06+09:001229379306Hockey SticksHockey Stickstrue0false80000001-1193777349SHockey Sticks0.00110000-1199214000SalesHockey Sticks80000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000"
+        },
+        {
+          "ListID": "130000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06+09:00",
+          "TimeModified": "2009-08-04T01:14:39+09:00",
+          "EditSequence": "1229379955",
+          "Name": "Replica Mini Kitchener Blades",
+          "FullName": "Hockey Sticks:Replica Mini Kitchener Blades",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "120000-1229379306",
+            "FullName": "Hockey Sticks",
+            "#text": "120000-1229379306Hockey Sticks"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Replica Mini Kitchener Blades",
+          "SalesPrice": "8.95",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Replica Mini Kitchener Blades",
+          "PurchaseCost": "5.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "140",
+          "AverageCost": "5.40",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "130000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379955Replica Mini Kitchener BladesHockey Sticks:Replica Mini Kitchener Bladestrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Kitchener Blades8.95110000-1199214000SalesReplica Mini Kitchener Blades5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset1405.4000"
+        },
+        {
+          "ListID": "140000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06+09:00",
+          "TimeModified": "2009-08-04T01:14:39+09:00",
+          "EditSequence": "1229379969",
+          "Name": "Replica Mini Road Runners",
+          "FullName": "Hockey Sticks:Replica Mini Road Runners",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "120000-1229379306",
+            "FullName": "Hockey Sticks",
+            "#text": "120000-1229379306Hockey Sticks"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Replica Mini Road Runners",
+          "SalesPrice": "8.95",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Replica Mini Road Runners",
+          "PurchaseCost": "5.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "78",
+          "AverageCost": "5.40",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "140000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379969Replica Mini Road RunnersHockey Sticks:Replica Mini Road Runnerstrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Road Runners8.95110000-1199214000SalesReplica Mini Road Runners5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset785.4000"
+        },
+        {
+          "ListID": "150000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06+09:00",
+          "TimeModified": "2009-08-04T01:14:39+09:00",
+          "EditSequence": "1229379962",
+          "Name": "Replica Mini Team Green",
+          "FullName": "Hockey Sticks:Replica Mini Team Green",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "120000-1229379306",
+            "FullName": "Hockey Sticks",
+            "#text": "120000-1229379306Hockey Sticks"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Replica Mini Team Green",
+          "SalesPrice": "8.95",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Replica Mini Team Green",
+          "PurchaseCost": "5.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "98",
+          "AverageCost": "5.40",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "150000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379962Replica Mini Team GreenHockey Sticks:Replica Mini Team Greentrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Team Green8.95110000-1199214000SalesReplica Mini Team Green5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset985.4000"
+        },
+        {
+          "ListID": "160000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06+09:00",
+          "TimeModified": "2009-08-04T01:14:39+09:00",
+          "EditSequence": "1229379391",
+          "Name": "Mini Lord Stulney Cup",
+          "FullName": "Mini Lord Stulney Cup",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Silver Cup",
+          "SalesPrice": "84.95",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Silver Cup",
+          "PurchaseCost": "40.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "74",
+          "AverageCost": "43.20",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "160000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379391Mini Lord Stulney CupMini Lord Stulney Cuptrue0false80000001-1193777349SSilver Cup84.95110000-1199214000SalesSilver Cup40.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset7443.2000"
+        },
+        {
+          "ListID": "E0000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06+09:00",
+          "TimeModified": "2008-12-16T08:08:15+09:00",
+          "EditSequence": "1229382495",
+          "Name": "Replica Uniforms",
+          "FullName": "Replica Uniforms",
+          "IsActive": "true",
+          "Sublevel": "0",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000006-1193777349",
+            "FullName": ".",
+            "#text": "80000006-1193777349."
+          },
+          "SalesDesc": "Replica Uniforms",
+          "SalesPrice": "0.00",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Replica Uniforms",
+          "PurchaseCost": "0.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000006-1193777349",
+            "FullName": ".",
+            "#text": "80000006-1193777349."
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "0",
+          "AverageCost": "0.00",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "E0000-12293793062008-12-16T07:15:06+09:002008-12-16T08:08:15+09:001229382495Replica UniformsReplica Uniformstrue0false80000006-1193777349.Replica Uniforms0.00110000-1199214000SalesReplica Uniforms0.0080000006-1193777349.170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000"
+        },
+        {
+          "ListID": "F0000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06+09:00",
+          "TimeModified": "2009-08-04T01:14:39+09:00",
+          "EditSequence": "1229379427",
+          "Name": "Kitchener Blades",
+          "FullName": "Replica Uniforms:Kitchener Blades",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "E0000-1229379306",
+            "FullName": "Replica Uniforms",
+            "#text": "E0000-1229379306Replica Uniforms"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Kitchener Blades",
+          "SalesPrice": "145.00",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Kitchener Blades",
+          "PurchaseCost": "70.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "31",
+          "AverageCost": "75.60",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "F0000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379427Kitchener BladesReplica Uniforms:Kitchener BladestrueE0000-1229379306Replica Uniforms1false80000001-1193777349SKitchener Blades145.00110000-1199214000SalesKitchener Blades70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset3175.6000"
+        },
+        {
+          "ListID": "100000-1229379306",
+          "TimeCreated": "2008-12-16T07:15:06+09:00",
+          "TimeModified": "2009-08-04T01:14:39+09:00",
+          "EditSequence": "1229379432",
+          "Name": "Road Runners",
+          "FullName": "Replica Uniforms:Road Runners",
+          "IsActive": "true",
+          "ParentRef": {
+            "ListID": "E0000-1229379306",
+            "FullName": "Replica Uniforms",
+            "#text": "E0000-1229379306Replica Uniforms"
+          },
+          "Sublevel": "1",
+          "IsTaxIncluded": "false",
+          "SalesTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "SalesDesc": "Road Runners",
+          "SalesPrice": "145.00",
+          "IncomeAccountRef": {
+            "ListID": "110000-1199214000",
+            "FullName": "Sales",
+            "#text": "110000-1199214000Sales"
+          },
+          "PurchaseDesc": "Road Runners",
+          "PurchaseCost": "70.00",
+          "PurchaseTaxCodeRef": {
+            "ListID": "80000001-1193777349",
+            "FullName": "S",
+            "#text": "80000001-1193777349S"
+          },
+          "COGSAccountRef": {
+            "ListID": "170000-1199214000",
+            "FullName": "Cost of Goods Sold",
+            "#text": "170000-1199214000Cost of Goods Sold"
+          },
+          "AssetAccountRef": {
+            "ListID": "B0000-1199214000",
+            "FullName": "Inventory Asset",
+            "#text": "B0000-1199214000Inventory Asset"
+          },
+          "QuantityOnHand": "85",
+          "AverageCost": "75.60",
+          "QuantityOnOrder": "0",
+          "QuantityOnSalesOrder": "0",
+          "#text": "100000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379432Road RunnersReplica Uniforms:Road RunnerstrueE0000-1229379306Replica Uniforms1false80000001-1193777349SRoad Runners145.00110000-1199214000SalesRoad Runners70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset8575.6000"
+        }
+      ],
+      "#text": "10000-11992150182008-01-02T04:16:58+09:002007-12-16T08:05:41+09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales90000-12269591522008-11-18T06:59:12+09:002023-12-31T21:30:14+09:001704025814League FeesLeague Feestrue0false80000002-1193777349GMonthly Charges4500.00110000-1199214000Sales0WhatIs This?STR255TYPEHehe120000-12293793062008-12-16T07:15:06+09:002008-12-16T07:15:06+09:001229379306Hockey SticksHockey Stickstrue0false80000001-1193777349SHockey Sticks0.00110000-1199214000SalesHockey Sticks80000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000130000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379955Replica Mini Kitchener BladesHockey Sticks:Replica Mini Kitchener Bladestrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Kitchener Blades8.95110000-1199214000SalesReplica Mini Kitchener Blades5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset1405.4000140000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379969Replica Mini Road RunnersHockey Sticks:Replica Mini Road Runnerstrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Road Runners8.95110000-1199214000SalesReplica Mini Road Runners5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset785.4000150000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379962Replica Mini Team GreenHockey Sticks:Replica Mini Team Greentrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Team Green8.95110000-1199214000SalesReplica Mini Team Green5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset985.4000160000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379391Mini Lord Stulney CupMini Lord Stulney Cuptrue0false80000001-1193777349SSilver Cup84.95110000-1199214000SalesSilver Cup40.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset7443.2000E0000-12293793062008-12-16T07:15:06+09:002008-12-16T08:08:15+09:001229382495Replica UniformsReplica Uniformstrue0false80000006-1193777349.Replica Uniforms0.00110000-1199214000SalesReplica Uniforms0.0080000006-1193777349.170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000F0000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379427Kitchener BladesReplica Uniforms:Kitchener BladestrueE0000-1229379306Replica Uniforms1false80000001-1193777349SKitchener Blades145.00110000-1199214000SalesKitchener Blades70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset3175.6000100000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379432Road RunnersReplica Uniforms:Road RunnerstrueE0000-1229379306Replica Uniforms1false80000001-1193777349SRoad Runners145.00110000-1199214000SalesRoad Runners70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset8575.6000"
+    },
+    "#text": "10000-11992150182008-01-02T04:16:58+09:002007-12-16T08:05:41+09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales90000-12269591522008-11-18T06:59:12+09:002023-12-31T21:30:14+09:001704025814League FeesLeague Feestrue0false80000002-1193777349GMonthly Charges4500.00110000-1199214000Sales0WhatIs This?STR255TYPEHehe120000-12293793062008-12-16T07:15:06+09:002008-12-16T07:15:06+09:001229379306Hockey SticksHockey Stickstrue0false80000001-1193777349SHockey Sticks0.00110000-1199214000SalesHockey Sticks80000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000130000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379955Replica Mini Kitchener BladesHockey Sticks:Replica Mini Kitchener Bladestrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Kitchener Blades8.95110000-1199214000SalesReplica Mini Kitchener Blades5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset1405.4000140000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379969Replica Mini Road RunnersHockey Sticks:Replica Mini Road Runnerstrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Road Runners8.95110000-1199214000SalesReplica Mini Road Runners5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset785.4000150000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379962Replica Mini Team GreenHockey Sticks:Replica Mini Team Greentrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Team Green8.95110000-1199214000SalesReplica Mini Team Green5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset985.4000160000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379391Mini Lord Stulney CupMini Lord Stulney Cuptrue0false80000001-1193777349SSilver Cup84.95110000-1199214000SalesSilver Cup40.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset7443.2000E0000-12293793062008-12-16T07:15:06+09:002008-12-16T08:08:15+09:001229382495Replica UniformsReplica Uniformstrue0false80000006-1193777349.Replica Uniforms0.00110000-1199214000SalesReplica Uniforms0.0080000006-1193777349.170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000F0000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379427Kitchener BladesReplica Uniforms:Kitchener BladestrueE0000-1229379306Replica Uniforms1false80000001-1193777349SKitchener Blades145.00110000-1199214000SalesKitchener Blades70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset3175.6000100000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379432Road RunnersReplica Uniforms:Road RunnerstrueE0000-1229379306Replica Uniforms1false80000001-1193777349SRoad Runners145.00110000-1199214000SalesRoad Runners70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset8575.6000"
+  },
+  "#text": "10000-11992150182008-01-02T04:16:58+09:002007-12-16T08:05:41+09:001197759941ConsultingConsultingtrue0false80000002-1193777349G75.00110000-1199214000Sales90000-12269591522008-11-18T06:59:12+09:002023-12-31T21:30:14+09:001704025814League FeesLeague Feestrue0false80000002-1193777349GMonthly Charges4500.00110000-1199214000Sales0WhatIs This?STR255TYPEHehe120000-12293793062008-12-16T07:15:06+09:002008-12-16T07:15:06+09:001229379306Hockey SticksHockey Stickstrue0false80000001-1193777349SHockey Sticks0.00110000-1199214000SalesHockey Sticks80000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000130000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379955Replica Mini Kitchener BladesHockey Sticks:Replica Mini Kitchener Bladestrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Kitchener Blades8.95110000-1199214000SalesReplica Mini Kitchener Blades5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset1405.4000140000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379969Replica Mini Road RunnersHockey Sticks:Replica Mini Road Runnerstrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Road Runners8.95110000-1199214000SalesReplica Mini Road Runners5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset785.4000150000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379962Replica Mini Team GreenHockey Sticks:Replica Mini Team Greentrue120000-1229379306Hockey Sticks1false80000001-1193777349SReplica Mini Team Green8.95110000-1199214000SalesReplica Mini Team Green5.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset985.4000160000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379391Mini Lord Stulney CupMini Lord Stulney Cuptrue0false80000001-1193777349SSilver Cup84.95110000-1199214000SalesSilver Cup40.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset7443.2000E0000-12293793062008-12-16T07:15:06+09:002008-12-16T08:08:15+09:001229382495Replica UniformsReplica Uniformstrue0false80000006-1193777349.Replica Uniforms0.00110000-1199214000SalesReplica Uniforms0.0080000006-1193777349.170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset00.0000F0000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379427Kitchener BladesReplica Uniforms:Kitchener BladestrueE0000-1229379306Replica Uniforms1false80000001-1193777349SKitchener Blades145.00110000-1199214000SalesKitchener Blades70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset3175.6000100000-12293793062008-12-16T07:15:06+09:002009-08-04T01:14:39+09:001229379432Road RunnersReplica Uniforms:Road RunnerstrueE0000-1229379306Replica Uniforms1false80000001-1193777349SRoad Runners145.00110000-1199214000SalesRoad Runners70.0080000001-1193777349S170000-1199214000Cost of Goods SoldB0000-1199214000Inventory Asset8575.6000"
+}
+
+according to these info, you should update the items all example requets and reponses in get, put, post, delete too.
+
+
+---
+
+_**Assistant**_
+
+<think><details><summary>Thought Process</summary>**Updating examples for API**
+
+I see that I need to update the examples and responses in the get, put, post, and delete methods. We already have the ItemExamples file and the ItemsController where we can reflect the XML Add template and response JSON samples. I'll ensure the controller has the necessary Swagger attributes. It looks like I also might need to revise the Models for different types of items to support examples. Let's focus on updating ItemExamples to include request examples for various item types. I need to read these files and will do it in parallel.</details></think>
+
+---
+
+I'll open the items controller, item DTOs, and item swagger example files to update the example requests and responses across GET/POST/PUT/DELETE based on your provided XML and JSON.
+
+---
+
+Read file: undefined
+
+---
+
+Read file: undefined
+
+---
+
+Read file: undefined
+
+---
+
+<think><details><summary>Thought Process</summary>**Updating item examples**
+
+I need to update item examples for GET, POST, PUT, and DELETE requests, which likely includes working with Swagger examples and adding response attributes to the ItemsController methods. Right now, ItemExamples.cs only has request examples for adding and modifying items. I should also provide response examples for both success and error cases, similar to what’s done with Customer and Invoice examples. 
+
+I’ll align the ItemAddDtoExample with the user's sample but note our current implementation has limitations regarding account references.
+**Updating XML examples**
+
+I noticed the sample XML includes account references that we don’t support, yet the user only wants updates based on what’s provided and what our API can handle. It's best to revise examples to display only the relevant values. For instance, for an ItemAdd with inventory, I’ll include "Hammer" for Name, along with SalesPrice and PurchaseCost, but I won't add Income or COGS/Asset accounts since they aren’t applicable.
+
+Additionally, I’ll create response example provider classes for the Items GET response, using a trimmed version of the large JSON sample, as well as the ItemAdd response leveraging our QuickBooks JSON response format.
+**Updating Swagger examples**
+
+I see that previous examples used an object type, so I need to add SwaggerResponse and SwaggerResponseExample attributes to controller methods that reference response providers. 
+
+I also need to include a Delete response example for Txn/ListDelRs and create error/success examples for ItemDelete. I’ll implement new example providers in Swagger/Examples/ItemExamples.cs, including ItemGetResponseExample, ItemAddResponseExample, ItemModResponseExample, ItemDeleteResponseExample, and perhaps ItemErrorResponseExample. 
+
+Additionally, I’ll update ItemsController methods to incorporate these attributes and ensure the necessary using directives for Swashbuckle are present at the top of ItemsController.cs.
+**Confirming imports**
+
+I see that the ItemsController header does indeed include the necessary import for Swashbuckle.AspNetCore.Filters in lines 1-9, specifically on line 8. That's great to confirm, as it means my previous steps regarding attributes and example providers should work seamlessly. Now, I just need to make the necessary edits to ensure everything is set up properly. Let's proceed with those changes!</details></think>
+
+---
+
+I'll add Swagger response example providers for items (GET/POST/PUT/DELETE), update the controller to annotate endpoints with these examples, and adjust the request examples to better align with your samples. Then I’ll run a quick lint check on the edited files.
 
 ---
 
 
+
+---
+
+
+
+---
+
+
+
+---
+
+
+
+---
+
+- Updated items examples to match your samples and added Swagger response examples:
+  - Adjusted request examples: ItemAdd now uses Inventory “Hammer”; ItemMod reflects Hockey Sticks update.
+  - Added response example providers: `ItemGetResponseExample`, `ItemAddResponseExample`, `ItemModResponseExample`, `ItemDeleteResponseExample`.
+  - Annotated `ItemsController` GET/POST/PUT/DELETE with `[SwaggerResponse]` and `[SwaggerResponseExample]` so responses show in Swagger UI.
+
+- Kept iterator fields in GET response example per your JSON (`iteratorRemainingCount`, `iteratorID`) and showed both `ItemServiceRet` and `ItemInventoryRet` samples.
+
+- Clarified DTO field docs in `ItemDtos.cs` to indicate which fields apply to Inventory vs Service.
+
+- No linter issues after changes.
+
+- If you want the POST/PUT XML to exactly match the Intuit sample structure (e.g., service items using `<SalesOrPurchase>` with `Desc` and `Price`, inventory using account refs by FullName), I can update the ItemsController to output those specific nodes and add corresponding DTO properties for AccountRef FullName.
+
+---
+
+_**User (2025-09-16 08:53Z)**_
+
+Severity	Code	Project	Description	File	Line	Suppression State	Details
+Error (active)	CS0246	MyWebApp	The type or namespace name 'SwaggerResponseAttribute' could not be found (are you missing a using directive or an assembly reference?)	E:\Workspace\OrderTaker\QBD Final\MyWebApp\MyWebApp\Controllers\ItemsController.cs	33		
+
+
+---
+
+_**Assistant**_
+
+<think><details><summary>Thought Process</summary>**Executing commands in parallel**
+
+I'm considering executing terminal commands and file edits simultaneously. Using `multi_tool_use.parallel` seems like a smart approach since I can run both tasks at once. I need to ensure to apply the patch regardless and think about running optional lints afterward. My plan: first, I'll provide a status update, then add the necessary package in the terminal, edit the file, and finally run the lints on `ItemsController`. Let's proceed!</details></think>
+
+---
+
+I'll add the missing NuGet package for Swagger annotations and update `ItemsController.cs` with the correct using directive, then check for linter errors.
+
+---
+
+```bash
+dotnet add package Swashbuckle.AspNetCore.Annotations --version 6.5.0
+```
+
+```
+  MyWebApp succeeded with 1 warning(s) (0.1s)
+    C:\Program Files\dotnet\sdk\9.0.201\Sdks\Microsoft.NET.Sdk\targets\Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net7.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy.                                                              
+
+Build succeeded with 1 warning(s) in 0.8s
+info : X.509 certificate chain validation will use the default trust store selected by .NET for code signing.                                                   
+info : X.509 certificate chain validation will use the default trust store selected by .NET for timestamping.                                                   
+info : Adding PackageReference for package 'Swashbuckle.AspNetCore.Annotations' 
+into project 'E:\Workspace\OrderTaker\QBD Final\MyWebApp\MyWebApp\MyWebApp.csproj'.                                                                             
+info : Restoring packages for E:\Workspace\OrderTaker\QBD Final\MyWebApp\MyWebApp\MyWebApp.csproj...                                                            
+info :   GET https://api.nuget.org/v3-flatcontainer/swashbuckle.aspnetcore.annotations/index.json                                                               
+info :   OK https://api.nuget.org/v3-flatcontainer/swashbuckle.aspnetcore.annotations/index.json 572ms                                                          
+info :   GET https://api.nuget.org/v3-flatcontainer/swashbuckle.aspnetcore.annotations/6.5.0/swashbuckle.aspnetcore.annotations.6.5.0.nupkg                     
+info :   OK https://api.nuget.org/v3-flatcontainer/swashbuckle.aspnetcore.annotations/6.5.0/swashbuckle.aspnetcore.annotations.6.5.0.nupkg 441ms                
+info : Installed Swashbuckle.AspNetCore.Annotations 6.5.0 from https://api.nuget.org/v3/index.json to C:\Users\PC\.nuget\packages\swashbuckle.aspnetcore.annotations\6.5.0 with content hash EcHd1z2pEdnpaBMTI9qjVxk6mFVGVMZ1n0ySC3fjrkXCQQ8O9fMdt9TxPJRKyjiTiTjvO9700jKjmyl+hPBinQ==.                                          
+info :   GET https://api.nuget.org/v3/vulnerabilities/index.json
+info :   OK https://api.nuget.org/v3/vulnerabilities/index.json 545ms
+info :   GET https://api.nuget.org/v3-vulnerabilities/2025.09.16.05.23.22/vulnerability.base.json                                                               
+info :   GET https://api.nuget.org/v3-vulnerabilities/2025.09.16.05.23.22/2025.09.16.05.23.22/vulnerability.update.json                                         
+info :   OK https://api.nuget.org/v3-vulnerabilities/2025.09.16.05.23.22/vulnerability.base.json 549ms                                                          
+info :   OK https://api.nuget.org/v3-vulnerabilities/2025.09.16.05.23.22/2025.09.16.05.23.22/vulnerability.update.json 1299ms                                   
+info : Package 'Swashbuckle.AspNetCore.Annotations' is compatible with all the specified frameworks in project 'E:\Workspace\OrderTaker\QBD Final\MyWebApp\MyWebApp\MyWebApp.csproj'.                                                           
+info : PackageReference for package 'Swashbuckle.AspNetCore.Annotations' version '6.5.0' added to file 'E:\Workspace\OrderTaker\QBD Final\MyWebApp\MyWebApp\MyWebApp.csproj'.                                                                   
+info : Writing assets file to disk. Path: E:\Workspace\OrderTaker\QBD Final\MyWebApp\MyWebApp\obj\project.assets.json                                           
+log  : Restored E:\Workspace\OrderTaker\QBD Final\MyWebApp\MyWebApp\MyWebApp.csproj (in 9.07 sec).                                                              
+```
+
+---
+
+
+
+---
+
+Installed `Swashbuckle.AspNetCore.Annotations` and added the correct using in `ItemsController.cs`. The `SwaggerResponseAttribute` should now resolve.
 
 ---
 

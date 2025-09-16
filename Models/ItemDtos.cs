@@ -8,11 +8,17 @@ namespace MyWebApp.Models
         public string ItemType { get; set; } = "Inventory";
         [Required]
         public string Name { get; set; } = string.Empty;
+        /// <summary>Optional description (Inventory: SalesDesc/PurchaseDesc derived; Service: SalesOrPurchase.Desc)</summary>
         public string? Description { get; set; }
+        /// <summary>"true" or "false"</summary>
         public string? IsActive { get; set; }
+        /// <summary>Inventory only</summary>
         public decimal? PurchaseCost { get; set; }
+        /// <summary>Inventory only</summary>
         public decimal? SalesPrice { get; set; }
+        /// <summary>Inventory only</summary>
         public decimal? QuantityOnHand { get; set; }
+        /// <summary>Service only (Rate)</summary>
         public decimal? Rate { get; set; }
     }
 
@@ -27,8 +33,11 @@ namespace MyWebApp.Models
         public string? Name { get; set; }
         public string? Description { get; set; }
         public string? IsActive { get; set; }
+        /// <summary>Inventory only</summary>
         public decimal? PurchaseCost { get; set; }
+        /// <summary>Inventory only</summary>
         public decimal? SalesPrice { get; set; }
+        /// <summary>Service only (Rate)</summary>
         public decimal? Rate { get; set; }
     }
 }

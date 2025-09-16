@@ -6,6 +6,7 @@ using MyWebApp.Utils;
 using System.Text.Json;
 using MyWebApp.Models;
 using Swashbuckle.AspNetCore.Filters;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace MyWebApp.Controllers
 {
@@ -30,6 +31,8 @@ namespace MyWebApp.Controllers
         /// <param name="iteratorID">Optional iterator ID for pagination continuation</param>
         /// <returns>Item data in JSON format</returns>
         [HttpGet]
+        [SwaggerResponse(200, "OK", typeof(object))]
+        [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.ItemGetResponseExample))]
         public IActionResult Get([FromQuery] string? ListID, [FromQuery] string? iteratorID)
         {
             XmlDocument inputXMLDoc = new XmlDocument();
@@ -76,6 +79,8 @@ namespace MyWebApp.Controllers
         /// <returns>Created item data in JSON format</returns>
         [HttpPost]
         [SwaggerRequestExample(typeof(ItemAddDto), typeof(MyWebApp.Swagger.Examples.ItemAddDtoExample))]
+        [SwaggerResponse(200, "OK", typeof(object))]
+        [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.ItemAddResponseExample))]
         [Consumes("application/json")]
         [Produces("application/json")]
         public IActionResult Post([FromBody] ItemAddDto dto)
@@ -125,6 +130,8 @@ namespace MyWebApp.Controllers
         /// <returns>Updated item data in JSON format</returns>
         [HttpPut]
         [SwaggerRequestExample(typeof(ItemModDto), typeof(MyWebApp.Swagger.Examples.ItemModDtoExample))]
+        [SwaggerResponse(200, "OK", typeof(object))]
+        [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.ItemModResponseExample))]
         [Consumes("application/json")]
         [Produces("application/json")]
         public IActionResult Put([FromBody] ItemModDto dto)
@@ -176,6 +183,8 @@ namespace MyWebApp.Controllers
         /// <param name="ListID">Item ListID to delete</param>
         /// <returns>Deletion result in JSON format</returns>
         [HttpDelete]
+        [SwaggerResponse(200, "OK", typeof(object))]
+        [SwaggerResponseExample(200, typeof(MyWebApp.Swagger.Examples.ItemDeleteResponseExample))]
         public IActionResult Delete([FromQuery] string ListID)
         {
             XmlDocument inputXMLDoc = new XmlDocument();
