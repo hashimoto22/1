@@ -1,6 +1,6 @@
 using System;
 using System.Threading;
-using Interop.QBXMLRP2;
+using QBXMLRP2Lib;
 using System.Runtime.InteropServices;
 
 namespace MyWebApp.Services

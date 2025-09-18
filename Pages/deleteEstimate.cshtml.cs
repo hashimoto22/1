@@ -6,7 +6,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Xml;
 using System.Xml.Linq;
-using Interop.QBXMLRP2;
+using QBXMLRP2Lib;
 using System.Web;
 using Microsoft.AspNetCore.Http;
 using System.Text.Json;

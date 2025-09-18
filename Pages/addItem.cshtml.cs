@@ -1,6 +1,6 @@
 using System.Xml;
 using System.Xml.Linq;
-using Interop.QBXMLRP2;
+using QBXMLRP2Lib;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace MyWebApp.Pages

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net7.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>llllll</UserSecretsId>
@@ -44,15 +44,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <COMReference Include="QBFC16Lib">
-      <WrapperTool>tlbimp</WrapperTool>
-      <VersionMinor>0</VersionMinor>
-      <VersionMajor>1</VersionMajor>
-      <Guid>1d05360b-2536-4277-83fd-bdf639e20f9e</Guid>
-      <Lcid>0</Lcid>
-      <Isolated>false</Isolated>
-      <EmbedInteropTypes>true</EmbedInteropTypes>
-    </COMReference>
     <COMReference Include="QBXMLRP2Lib">
       <WrapperTool>tlbimp</WrapperTool>
       <VersionMinor>0</VersionMinor>
@@ -62,22 +53,7 @@
       <Isolated>false</Isolated>
       <EmbedInteropTypes>true</EmbedInteropTypes>
     </COMReference>
-    <COMReference Include="QBFC15Lib">
-      <WrapperTool>tlbimp</WrapperTool>
-      <VersionMinor>0</VersionMinor>
-      <VersionMajor>1</VersionMajor>
-      <Guid>26d049b7-5d02-4ff9-a803-c783f54a307e</Guid>
-      <Lcid>0</Lcid>
-      <Isolated>false</Isolated>
-      <EmbedInteropTypes>true</EmbedInteropTypes>
-    </COMReference>
   </ItemGroup>
-
-	<ItemGroup>
-		<Reference Include="Interop.QBXMLRP2">
-			<HintPath>C:\Program Files\Common Files\Intuit\Sync\Interop.QBXMLRP2.dll</HintPath>
-		</Reference>
-	</ItemGroup>
 
 	<ItemGroup>
 	  <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
