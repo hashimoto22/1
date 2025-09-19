@@ -10,11 +10,17 @@ namespace MyWebApp.Models
         /// <summary>Item reference FullName</summary>
         public string? ItemRefFullName { get; set; }
         
-        /// <summary>Custom price for this item</summary>
+        /// <summary>Custom price for this item (mutually exclusive with CustomPricePercent and AdjustPercentage)</summary>
         public decimal? CustomPrice { get; set; }
         
-        /// <summary>Custom price percentage (e.g., 10.00 for 10% discount)</summary>
+        /// <summary>Custom price percentage (e.g., -10.00 for 10% discount) (mutually exclusive with CustomPrice and AdjustPercentage)</summary>
         public decimal? CustomPricePercent { get; set; }
+        
+        /// <summary>Adjustment percentage (mutually exclusive with CustomPrice and CustomPricePercent)</summary>
+        public decimal? AdjustPercentage { get; set; }
+        
+        /// <summary>Adjust relative to: StandardPrice, Cost, CurrentCustomPrice (required when using AdjustPercentage)</summary>
+        public string? AdjustRelativeTo { get; set; }
     }
 
     public class PriceLevelAddDto
@@ -26,8 +32,17 @@ namespace MyWebApp.Models
         /// <summary>"true" or "false"</summary>
         public string? IsActive { get; set; }
         
-        /// <summary>Optional item-specific price modifications</summary>
+        /// <summary>Fixed percentage pricing (mutually exclusive with PriceLevelPerItem + CurrencyRef)</summary>
+        public decimal? PriceLevelFixedPercentage { get; set; } // e.g., -5.00 for 5% discount
+        
+        /// <summary>Item-specific price modifications (requires CurrencyRef when used)</summary>
         public List<PriceLevelPerItemDto>? PriceLevelPerItem { get; set; }
+        
+        /// <summary>Currency reference ListID (required when using PriceLevelPerItem)</summary>
+        public string? CurrencyListID { get; set; }
+        
+        /// <summary>Currency reference FullName (required when using PriceLevelPerItem)</summary>
+        public string? CurrencyFullName { get; set; }
     }
 
     public class PriceLevelModDto
@@ -45,5 +60,17 @@ namespace MyWebApp.Models
         
         /// <summary>"true" or "false"</summary>
         public string? IsActive { get; set; }
+        
+        /// <summary>Fixed percentage pricing (mutually exclusive with PriceLevelPerItem + CurrencyRef)</summary>
+        public decimal? PriceLevelFixedPercentage { get; set; }
+        
+        /// <summary>Item-specific price modifications (requires CurrencyRef when used)</summary>
+        public List<PriceLevelPerItemDto>? PriceLevelPerItem { get; set; }
+        
+        /// <summary>Currency reference ListID (required when using PriceLevelPerItem)</summary>
+        public string? CurrencyListID { get; set; }
+        
+        /// <summary>Currency reference FullName (required when using PriceLevelPerItem)</summary>
+        public string? CurrencyFullName { get; set; }
     }
 }
